@@ -25,25 +25,31 @@ const About: React.FC = () => {
               Who I Am
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-6">About Me</h2>
-            <div className="space-y-4 text-slate-600 dark:text-slate-300 leading-relaxed text-lg">
+            <div className="space-y-4 text-slate-600 dark:text-slate-300 leading-relaxed text-base sm:text-lg">
               <p>
-                I’m an <strong className="text-indigo-600 dark:text-indigo-400">AI Automation Engineer</strong> who likes building systems that think before they act. 
-                I work on <span className="font-semibold text-slate-800 dark:text-slate-100">AI product development</span>, design automation workflows with <span className="font-semibold text-slate-800 dark:text-slate-100">n8n</span>, and quickly turn ideas into working prototypes using tools like <span className="font-semibold text-slate-800 dark:text-slate-100">Lovable</span>, <span className="font-semibold text-slate-800 dark:text-slate-100">Bolt</span>, and <span className="font-semibold text-slate-800 dark:text-slate-100">Google AI Studio</span>.
+                I’m an <strong className="text-indigo-600 dark:text-indigo-400 font-semibold">AI Automation & Voice Engineer</strong> obsessed with building systems that think, talk, and actually get things done. Over the past 1.5+ years, I’ve specialized in bridging visual workflow engines like <span className="font-semibold text-slate-800 dark:text-slate-100">n8n</span> and <span className="font-semibold text-slate-800 dark:text-slate-100">Make</span> with custom <span className="font-semibold text-slate-800 dark:text-slate-100">TypeScript microservices</span>, real-time voice telephony (<span className="font-semibold text-slate-800 dark:text-slate-100">Retell AI, Vapi</span>), and <span className="font-semibold text-slate-800 dark:text-slate-100">Supabase</span> backends.
               </p>
               <p>
-                Lately, I’ve been building <span className="font-semibold text-slate-800 dark:text-slate-100">SaaS products</span>, <span className="font-semibold text-slate-800 dark:text-slate-100">AI agents</span>, automation workflows, websites, and <span className="font-semibold text-slate-800 dark:text-slate-100">voice agents</span>. I love turning ambitious AI ideas into simple solutions, and I’m always curious to try new tools to build something better.
+                I build live production systems for businesses across <span className="font-semibold text-slate-800 dark:text-slate-100">Denmark, the Netherlands, the US (Texas & Florida), and the UAE</span>, shipping everything from 24/7 bilingual booking receptionists to real-time emergency trade dispatchers and automated real estate copilots.
+              </p>
+              <p>
+                What I really love to do is take repetitive business operations that usually burn hours of human effort, like field dispatch triage, multi-turn sales calls, and CRM updates, and engineer them into <strong className="text-slate-900 dark:text-white font-semibold">low-latency AI pipelines that run 24/7</strong>.
               </p>
             </div>
 
-            <div className="mt-8 grid grid-cols-2 gap-4">
-               <div className="bg-slate-50 dark:bg-slate-800 p-5 rounded-xl border-l-4 border-indigo-500 shadow-sm">
-                 <span className="block text-2xl font-bold text-slate-900 dark:text-white">No-Code AI</span>
-                 <span className="text-sm text-slate-500 dark:text-slate-400">Lovable, n8n, Retell, Vapi</span>
-               </div>
-               <div className="bg-slate-50 dark:bg-slate-800 p-5 rounded-xl border-l-4 border-purple-500 shadow-sm">
-                 <span className="block text-2xl font-bold text-slate-900 dark:text-white">Gen AI</span>
-                 <span className="text-sm text-slate-500 dark:text-slate-400">Google AI Studio, OpenAI, Claude</span>
-               </div>
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="bg-slate-50 dark:bg-slate-800/80 p-5 rounded-xl border-l-4 border-indigo-500 shadow-sm border border-slate-200/50 dark:border-slate-700/50">
+                <span className="block text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-1.5">Voice & Automation</span>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Retell AI, n8n, Make.com, ElevenLabs, Vapi
+                </p>
+              </div>
+              <div className="bg-slate-50 dark:bg-slate-800/80 p-5 rounded-xl border-l-4 border-purple-500 shadow-sm border border-slate-200/50 dark:border-slate-700/50">
+                <span className="block text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-1.5">Backend & Models</span>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  TypeScript, React Native, Supabase, OpenAI, Claude
+                </p>
+              </div>
             </div>
           </div>
         </div>

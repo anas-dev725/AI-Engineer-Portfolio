@@ -1062,11 +1062,13 @@ export const AnasAiChatbot: React.FC = () => {
                             <div className="mt-2.5 p-2 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
                               <div className="min-w-0">
                                 <h5 className="text-[11px] font-semibold text-white truncate">Muhammad Anas - Resume</h5>
-                                <p className="text-[9px] text-slate-400">AI Automation Developer • PDF</p>
+                                <p className="text-[9px] text-slate-400">AI Automation Engineer • PDF</p>
                               </div>
                               <a
-                                href="/Muhammad Anas AI Automation Developer.pdf"
-                                download
+                                href="/Muhammad-Anas-AI-Automation-Engineer.pdf"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                download="Muhammad-Anas-AI-Automation-Engineer.pdf"
                                 className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-medium flex items-center gap-1 shrink-0 transition-all active:scale-95"
                               >
                                 <Download size={10} />

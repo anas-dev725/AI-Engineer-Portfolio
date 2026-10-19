@@ -159,10 +159,10 @@ const Navbar: React.FC<NavbarProps> = ({ darkMode, toggleTheme }) => {
 
             {/* Resume Button */}
             <a
-              href="/Muhammad%20Anas%20AI%20Automation%20Developer.pdf"
+              href="/Muhammad-Anas-AI-Automation-Engineer.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              download="Muhammad_Anas_AI_Automation_Developer.pdf"
+              download="Muhammad-Anas-AI-Automation-Engineer.pdf"
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-600/20 hover:shadow-indigo-600/40 transition-all duration-200 cursor-pointer"
               title="Download Resume (PDF)"
             >
@@ -183,10 +183,10 @@ const Navbar: React.FC<NavbarProps> = ({ darkMode, toggleTheme }) => {
           {/* Mobile Menu Button & Quick Actions */}
           <div className="flex md:hidden items-center gap-2">
             <a
-              href="/Muhammad%20Anas%20AI%20Automation%20Developer.pdf"
+              href="/Muhammad-Anas-AI-Automation-Engineer.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              download="Muhammad_Anas_AI_Automation_Developer.pdf"
+              download="Muhammad-Anas-AI-Automation-Engineer.pdf"
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-indigo-600 text-white"
             >
               <FileText size={12} />
@@ -261,10 +261,10 @@ const Navbar: React.FC<NavbarProps> = ({ darkMode, toggleTheme }) => {
                 </a>
               </div>
               <a
-                href="/Muhammad%20Anas%20AI%20Automation%20Developer.pdf"
+                href="/Muhammad-Anas-AI-Automation-Engineer.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                download="Muhammad_Anas_AI_Automation_Developer.pdf"
+                download="Muhammad-Anas-AI-Automation-Engineer.pdf"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white"
               >
                 <FileText size={14} />

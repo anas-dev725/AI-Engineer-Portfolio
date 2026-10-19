@@ -82,10 +82,10 @@ const Hero: React.FC = () => {
               </button>
 
               <a
-                href="/Muhammad%20Anas%20AI%20Automation%20Developer.pdf"
+                href="/Muhammad-Anas-AI-Automation-Engineer.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                download="Muhammad_Anas_AI_Automation_Developer.pdf"
+                download="Muhammad-Anas-AI-Automation-Engineer.pdf"
                 className="inline-flex items-center gap-2 px-6 py-4 bg-transparent border border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 hover:bg-slate-100 dark:hover:bg-slate-800/60 text-slate-800 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-xl font-bold transition-all duration-300 text-sm shadow-sm"
               >
                 <FileText size={16} className="text-indigo-600 dark:text-indigo-400" />

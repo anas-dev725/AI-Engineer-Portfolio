@@ -1708,15 +1708,19 @@ export const CaseStudyPage: React.FC = () => {
           </div>
         </section>
 
-        {/* VOICE CALL RECORDING & SYNCHRONIZED TRANSCRIPT CONSOLE */}
+        {/* VOICE CALL LIVE TRANSCRIPT & REAL-TIME AGENT EXECUTION */}
         {project.category === "Voice AI" && (
           <section className="mb-12">
-            <div className="mb-4">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block font-sans">Production Voice Call Proof</span>
-              <h3 className="text-xl font-extrabold text-white flex items-center gap-2 mt-0.5 font-sans">
-                <Headphones size={18} className="text-emerald-400" />
-                Live Agent Call Audio & Interactive Synchronized Transcript
+            <div className="mb-5">
+              <span className="text-[11px] font-semibold text-emerald-400 uppercase tracking-[0.14em] block font-sans">
+                Live Agent Walkthrough
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1 font-sans">
+                From Hello to Booked — Live Call &amp; Backend Execution
               </h3>
+              <p className="text-sm text-slate-400 mt-1.5 max-w-2xl">
+                Follow the live conversation on the left while watching the agent classify intent, query live schedules, confirm the booking, and update the call log in real time on the right.
+              </p>
             </div>
             
             <VoiceCallTranscriptPlayer project={project} />

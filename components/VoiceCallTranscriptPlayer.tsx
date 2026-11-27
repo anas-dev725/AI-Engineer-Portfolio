@@ -1,1477 +1,1477 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Play, 
-  Pause, 
-  RotateCcw, 
-  Volume2, 
-  VolumeX, 
-  Mic, 
-  Bot, 
-  User, 
-  Copy, 
-  Check, 
-  Clock, 
-  MessageSquareQuote, 
-  Activity, 
-  CheckCircle2, 
-  PhoneCall, 
-  Radio,
-  Share2
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  Phone,
+  RotateCcw,
+  Play,
+  Pause,
+  Volume2,
+  VolumeX,
+  Calendar,
+  CheckCircle2,
+  Check,
+  Loader2,
+  Sparkles,
+  Copy,
+  Clock,
+  SkipForward,
+  Headphones
 } from 'lucide-react';
 import { Project } from '../types';
 
-interface DialogueLine {
+export interface TranscriptLine {
   id: number;
-  sender: 'agent' | 'user';
-  speakerLabel: string;
-  time: string;
-  timestampSec: number;
-  durationSec: number;
+  time: number;
+  speaker: 'AGENT' | 'CALLER';
   text: string;
-  note?: string;
 }
 
-interface ScriptConfig {
-  callTitle: string;
-  telephonyProvider: string;
-  latency: string;
-  languages: string[];
-  callOutcome: {
-    action: string;
-    system: string;
-    details: string;
-  };
-  dialogue: DialogueLine[];
+export interface SlotOption {
+  id: string;
+  label: string;
+  sublabel?: string;
+  status: 'unavailable' | 'open';
 }
 
-const VOICE_PROJECT_SCRIPTS: Record<string, ScriptConfig> = {
-  "Inbound Dispatch Voice Agent": {
-    callTitle: "Inbound Trade Intake & Dispatch Triage (Austin, TX)",
-    telephonyProvider: "Retell AI + Make.com + Val.town Engine",
-    latency: "390ms Turnaround",
-    languages: ["English (Austin, TX Regional)"],
-    callOutcome: {
-      action: "Trade Diagnosed & Available Windows Offered",
-      system: "Make.com + OSRM Transit Engine + GCal API",
-      details: "Trade: HVAC • Address geocoded (South Congress) • 11.4 min road transit verified • 1-out-of-2-hour window rule approved"
+export interface ConfirmationField {
+  label: string;
+  value: string;
+}
+
+export interface FollowUpAction {
+  id: string;
+  label: string;
+}
+
+export interface CallLogEntry {
+  id: string;
+  caller: string;
+  detail: string;
+  timeLabel: string;
+  status: string;
+  isCurrent?: boolean;
+}
+
+export interface StageThresholds {
+  intentAt: number;
+  checkingAt: number;
+  slotsAt: number;
+  slotSelectedAt: number;
+  confirmedAt: number;
+  actionsAt: number;
+}
+
+export interface VoiceDemoConfig {
+  agentName: string;
+  businessName: string;
+  stackLabel: string;
+  callerRoleLabel: string;
+  intentLabel: string;
+  extractedHint: string;
+  checkingLabel: string;
+  slotsTitle: string;
+  slots: SlotOption[];
+  selectedSlotId: string;
+  confirmationTitle: string;
+  confirmationFields: ConfirmationField[];
+  followUpActions: FollowUpAction[];
+  priorCallLogs: CallLogEntry[];
+  completedCallLog: CallLogEntry;
+  hasFullSyncedAudio: boolean;
+  simulationLines: TranscriptLine[];
+  simulationThresholds: StageThresholds;
+  fullAudioLines?: TranscriptLine[];
+  fullAudioDuration?: number;
+  fullAudioThresholds?: StageThresholds;
+}
+
+const VOICE_DEMO_CONFIGS: Record<string, VoiceDemoConfig> = {
+  'AI Booking Voice Receptionist for Restaurants': {
+    agentName: 'Lucas',
+    businessName: 'Sonder Copenhagen',
+    stackLabel: 'Retell AI · n8n · Airtable',
+    callerRoleLabel: 'Guest',
+    intentLabel: 'Table reservation',
+    extractedHint: 'Party of 3 · Sept 16 · Requested 5:00 PM',
+    checkingLabel: 'Checking Airtable floor plan & table capacity...',
+    slotsTitle: 'Available tables · Tue, Sept 16 (Party of 3)',
+    slots: [
+      { id: '1700', label: '5:00 PM', sublabel: 'Fully booked', status: 'unavailable' },
+      { id: '1630', label: '4:30 PM', sublabel: 'Main dining', status: 'open' },
+      { id: '1830', label: '6:30 PM', sublabel: 'Main dining', status: 'open' }
+    ],
+    selectedSlotId: '1630',
+    confirmationTitle: 'Reservation confirmed',
+    confirmationFields: [
+      { label: 'Guest', value: 'Alex' },
+      { label: 'Party Size', value: '3 Guests' },
+      { label: 'Time', value: 'Tue, Sept 16 · 4:30 PM' },
+      { label: 'Contact', value: 'anas@gmail.com' }
+    ],
+    followUpActions: [
+      { id: 'email', label: 'Confirmation email sent via Gmail' },
+      { id: 'airtable', label: 'Table locked in Airtable & Google Calendar' }
+    ],
+    priorCallLogs: [
+      { id: 'prev-1', caller: 'Mads Jensen', detail: 'Party of 4 · 7:00 PM', timeLabel: '14m ago', status: 'Booked' },
+      { id: 'prev-2', caller: 'Freja Lind', detail: 'Party of 2 · 6:00 PM', timeLabel: '42m ago', status: 'Booked' }
+    ],
+    completedCallLog: {
+      id: 'curr-sonder',
+      caller: 'Alex',
+      detail: 'Party of 3 · Sept 16, 4:30 PM',
+      timeLabel: 'Just now',
+      status: 'Booked',
+      isCurrent: true
     },
-    dialogue: [
-      {
-        id: 1,
-        sender: 'agent',
-        speakerLabel: 'Alex (Ufound Mechanical Dispatch)',
-        time: '0:00',
-        timestampSec: 0,
-        durationSec: 5,
-        text: "Thanks for calling Ufound Mechanical. This is Alex in dispatch. How can we help you out today?",
-        note: "Natural Diagnostic Intake"
-      },
-      {
-        id: 2,
-        sender: 'user',
-        speakerLabel: 'Caller (Sarah)',
-        time: '0:05',
-        timestampSec: 5,
-        durationSec: 8,
-        text: "Hi Alex, yeah, our central AC completely stopped blowing cold air this morning and the condenser unit outside is making a buzzing sound.",
-        note: "Messy Problem Description"
-      },
-      {
-        id: 3,
-        sender: 'agent',
-        speakerLabel: 'Alex (Ufound Mechanical Dispatch)',
-        time: '0:13',
-        timestampSec: 13,
-        durationSec: 7,
-        text: "Got it, that sounds like a capacitor or fan motor issue on your HVAC unit. To check technician availability in your neighborhood, what's the service address?",
-        note: "Trade Classified as HVAC"
-      },
-      {
-        id: 4,
-        sender: 'user',
-        speakerLabel: 'Caller (Sarah)',
-        time: '0:20',
-        timestampSec: 20,
-        durationSec: 6,
-        text: "Sure, it's 2410 South Congress Avenue, right here in Austin.",
-        note: "Service Address Provided"
-      },
-      {
-        id: 5,
-        sender: 'agent',
-        speakerLabel: 'Alex (Ufound Mechanical Dispatch)',
-        time: '0:26',
-        timestampSec: 26,
-        durationSec: 8,
-        text: "Thanks Sarah. Give me just one moment while I check our HVAC tech schedule and drive times near South Congress...",
-        note: "Triggering check_available_slots"
-      },
-      {
-        id: 6,
-        sender: 'agent',
-        speakerLabel: 'Alex (Ufound Mechanical Dispatch)',
-        time: '0:34',
-        timestampSec: 34,
-        durationSec: 9,
-        text: "Thanks for waiting! For our HVAC specialist, I have an open 2-hour arrival window tomorrow between 10:00 AM and 12:00 PM, or Thursday between 1:00 PM and 3:00 PM. Would either of those work for you?",
-        note: "OSRM Transit & 1-hr Rule Verified"
-      },
-      {
-        id: 7,
-        sender: 'user',
-        speakerLabel: 'Caller (Sarah)',
-        time: '0:43',
-        timestampSec: 43,
-        durationSec: 4,
-        text: "Tomorrow between 10:00 AM and 12:00 PM would be great.",
-        note: "Caller Selects Preferred Window"
-      },
-      {
-        id: 8,
-        sender: 'agent',
-        speakerLabel: 'Alex (Ufound Mechanical Dispatch)',
-        time: '0:47',
-        timestampSec: 47,
-        durationSec: 8,
-        text: "Perfect. I've noted that preference along with your system details. Our dispatch team will review the ticket and follow up shortly with your final confirmation. Thanks for calling Ufound Mechanical!",
-        note: "Clean Hand-off to Human Dispatch"
-      }
+    hasFullSyncedAudio: true,
+    simulationLines: [
+      { id: 0, time: 0, speaker: 'AGENT', text: 'Hi there, thank you for calling Sonder. This is Lucas, how can I help you today?' },
+      { id: 1, time: 4, speaker: 'CALLER', text: 'Hey Lucas, I would like to book a table for three on September 16th around 5:00 PM.' },
+      { id: 2, time: 9, speaker: 'AGENT', text: 'Let me check our availability for September 16th around 5:00 PM right now.' },
+      { id: 3, time: 14, speaker: 'AGENT', text: '5:00 PM and 5:30 PM are fully booked, but we do have tables open at 4:30 PM and 6:30 PM. Would either of those work?' },
+      { id: 4, time: 20, speaker: 'CALLER', text: '4:30 PM works great for us. You can put it under Alex.' },
+      { id: 5, time: 24, speaker: 'AGENT', text: 'Wonderful, Alex. Could I get your email address and phone number so I can send over your confirmation?' },
+      { id: 6, time: 29, speaker: 'CALLER', text: 'Sure, it is anas@gmail.com and my phone number is 45 55 44 21.' },
+      { id: 7, time: 34, speaker: 'AGENT', text: 'All set! Your reservation for three is confirmed for September 16th at 4:30 PM, and your confirmation email is on the way.' },
+      { id: 8, time: 39, speaker: 'CALLER', text: 'Awesome, thank you so much Lucas!' }
+    ],
+    simulationThresholds: {
+      intentAt: 1,
+      checkingAt: 2,
+      slotsAt: 3,
+      slotSelectedAt: 4,
+      confirmedAt: 7,
+      actionsAt: 7
+    },
+    fullAudioDuration: 181,
+    fullAudioThresholds: {
+      intentAt: 13,
+      checkingAt: 28,
+      slotsAt: 47,
+      slotSelectedAt: 82,
+      confirmedAt: 154,
+      actionsAt: 162
+    },
+    fullAudioLines: [
+      { id: 0, time: 0, speaker: 'AGENT', text: 'Hi there, thank you for calling Sonder. This is Lucas, how can I help you today?' },
+      { id: 1, time: 8, speaker: 'CALLER', text: 'Hey Lucas, how are you?' },
+      { id: 2, time: 10, speaker: 'AGENT', text: "I'm doing great, thanks for asking. How can I help you out today?" },
+      { id: 3, time: 13, speaker: 'CALLER', text: 'Actually, I want to book a table for three people.' },
+      { id: 4, time: 16, speaker: 'AGENT', text: "Awesome! I'd be happy to help you with that. What date and time were you thinking?" },
+      { id: 5, time: 20, speaker: 'CALLER', text: 'Let us do it on September 16th.' },
+      { id: 6, time: 24, speaker: 'AGENT', text: 'Got it, September 16th. And what time would you like to come in?' },
+      { id: 7, time: 28, speaker: 'CALLER', text: '5 PM.' },
+      { id: 8, time: 30, speaker: 'AGENT', text: "Let me check if we have a table for three on September 16th at 5 PM. Just a moment, please." },
+      { id: 9, time: 35, speaker: 'CALLER', text: 'Yeah, sure.' },
+      { id: 10, time: 47, speaker: 'AGENT', text: "Looks like we're fully booked at 5 PM on September 16th, but we do have tables available at 4:30 PM or 6:30 PM. Would either of those times work for you?" },
+      { id: 11, time: 57, speaker: 'CALLER', text: 'Can you check 5:30 PM?' },
+      { id: 12, time: 59, speaker: 'AGENT', text: "Sure, I'll check 5:30 PM for you right now. Hang on a second." },
+      { id: 13, time: 64, speaker: 'CALLER', text: 'Sure.' },
+      { id: 14, time: 72, speaker: 'AGENT', text: "Sorry, 5:30 PM isn't available either. We still have 4:30 PM and 6:30 PM open. Would you like to go with one of those?" },
+      { id: 15, time: 82, speaker: 'CALLER', text: "Let's go with 4:30 PM." },
+      { id: 16, time: 84, speaker: 'AGENT', text: "Sounds good, 4:30 PM it is. Could I get your name for the reservation?" },
+      { id: 17, time: 89, speaker: 'CALLER', text: 'My name is Alex.' },
+      { id: 18, time: 92, speaker: 'AGENT', text: "Great, Alex. And what's your email address so we can send you a confirmation?" },
+      { id: 19, time: 97, speaker: 'CALLER', text: "It's anas@gmail.com." },
+      { id: 20, time: 101, speaker: 'AGENT', text: 'Thanks. Just to make sure I got that right, is it A-N-A-S at gmail dot com?' },
+      { id: 21, time: 108, speaker: 'CALLER', text: 'Yes, A-N-A-S.' },
+      { id: 22, time: 112, speaker: 'AGENT', text: "Awesome. And what's a good phone number to reach you?" },
+      { id: 23, time: 115, speaker: 'CALLER', text: '45 55 44 21.' },
+      { id: 24, time: 120, speaker: 'AGENT', text: 'Got it, 45 55 44 21. Let me just double-check all the details: a table for three on September 16th at 4:30 PM under Alex, with email anas@gmail.com. Does everything sound right?' },
+      { id: 25, time: 135, speaker: 'CALLER', text: 'Yes, it does.' },
+      { id: 26, time: 138, speaker: 'AGENT', text: "Hold on just a moment while I confirm your booking." },
+      { id: 27, time: 142, speaker: 'CALLER', text: 'Okay.' },
+      { id: 28, time: 154, speaker: 'AGENT', text: "You're all set, Alex! Your reservation for three on September 16th at 4:30 PM is confirmed. You'll receive a confirmation email shortly." },
+      { id: 29, time: 164, speaker: 'CALLER', text: 'Yeah, can you tell me about the timing of the restaurant?' },
+      { id: 30, time: 168, speaker: 'AGENT', text: "We're open Tuesday through Sunday from 4:00 PM to 11:00 PM, and we're closed on Mondays. Is there anything else I can help you with?" },
+      { id: 31, time: 177, speaker: 'CALLER', text: "No, that's all. Thank you." }
     ]
   },
-  "24/7 Emergency Trade Dispatcher Agent": {
-    callTitle: "Emergency Water Leak Triage & Dispatch (Toronto, ON)",
-    telephonyProvider: "Twilio + Retell AI + Deepgram Nova-2",
-    latency: "380ms Turnaround",
-    languages: ["English (GTA Regional)"],
-    callOutcome: {
-      action: "Emergency Technician Dispatched",
-      system: "Cal.com API + SMS Dispatched",
-      details: "Water shut-off instructions confirmed • $99 CAD diagnostic fee agreed • Slot committed on Cal.com in 1.4s"
+
+  '24/7 Emergency Trade Dispatcher Agent': {
+    agentName: 'Jason',
+    businessName: 'Apex Emergency Dispatch',
+    stackLabel: 'Retell AI · Twilio · Cal.com',
+    callerRoleLabel: 'Caller',
+    intentLabel: 'Emergency plumbing dispatch',
+    extractedHint: 'Active water leak · Shut-off advised · $99 CAD agreed',
+    checkingLabel: 'Querying Cal.com live technician dispatch board...',
+    slotsTitle: 'Emergency arrival windows · Toronto GTA',
+    slots: [
+      { id: '1900', label: '7:00 PM', sublabel: 'Tech assigned', status: 'unavailable' },
+      { id: '2000', label: '8:00 – 9:00 PM', sublabel: 'Earliest open', status: 'open' },
+      { id: '2130', label: '9:30 – 10:30 PM', sublabel: 'Backup slot', status: 'open' }
+    ],
+    selectedSlotId: '2000',
+    confirmationTitle: 'Emergency dispatch booked',
+    confirmationFields: [
+      { label: 'Address', value: '145 King Street, Toronto' },
+      { label: 'Emergency', value: 'Burst Kitchen Pipe' },
+      { label: 'Arrival Window', value: 'Tonight · 8:00 – 9:00 PM' },
+      { label: 'Call-Out Fee', value: '$99 CAD (Agreed)' }
+    ],
+    followUpActions: [
+      { id: 'cal', label: 'Job locked on Cal.com dispatch board' },
+      { id: 'tech-sms', label: 'On-call plumber alerted via Twilio SMS' },
+      { id: 'caller-sms', label: 'Confirmation sent to 416-555-0142' }
+    ],
+    priorCallLogs: [
+      { id: 'prev-1', caller: 'David Chen', detail: 'Furnace No-Heat · 6:00 PM', timeLabel: '22m ago', status: 'Dispatched' },
+      { id: 'prev-2', caller: 'Sarah Patel', detail: 'Breaker Panel Trip · 5:15 PM', timeLabel: '1h ago', status: 'Dispatched' }
+    ],
+    completedCallLog: {
+      id: 'curr-apex',
+      caller: '145 King St (Emergency)',
+      detail: 'Burst Pipe · 8:00–9:00 PM',
+      timeLabel: 'Just now',
+      status: 'Dispatched',
+      isCurrent: true
     },
-    dialogue: [
-      {
-        id: 1,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '0:00',
-        timestampSec: 0,
-        durationSec: 14,
-        text: "Hi, thanks for calling Apex Home Services emergency dispatch, this is Jason. I handle urgent plumbing, heating, and electrical calls across the GTA. What's going on?",
-        note: "Zero-Latency Triage Intake"
-      },
-      {
-        id: 2,
-        sender: 'user',
-        speakerLabel: 'Caller (David)',
-        time: '0:14',
-        timestampSec: 14,
-        durationSec: 20,
-        text: "Hi. Actually, my basement is flooding right now. No. Actually, this one is flooding right now. And actually, one of the basement pipe has, like, burst under my laundry. And water is literally spraying everywhere. Don't know what to...",
-        note: "Active Flooding Crisis Reported"
-      },
-      {
-        id: 3,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '0:34',
-        timestampSec: 34,
-        durationSec: 15,
-        text: "First, let's stop the water—please go find your main water shut-off valve and turn it off right now if it's safe to reach. That will stop the flooding while we get a technician out to you. Are you able to do that, or is someone else there who can?",
-        note: "Immediate Safety Mitigation Protocol"
-      },
-      {
-        id: 4,
-        sender: 'user',
-        speakerLabel: 'Caller (David)',
-        time: '0:49',
-        timestampSec: 49,
-        durationSec: 6,
-        text: "Okay. Yeah. I can tell him whether he can turn off the valve.",
-        note: "Mitigation Action Initiated"
-      },
-      {
-        id: 5,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '0:55',
-        timestampSec: 55,
-        durationSec: 9,
-        text: "Got it. Understood, let's get a technician dispatched to your home. What is the full street address and city where you need service?",
-        note: "Address Verification"
-      },
-      {
-        id: 6,
-        sender: 'user',
-        speakerLabel: 'Caller (David)',
-        time: '1:04',
-        timestampSec: 64,
-        durationSec: 6,
-        text: "It is actually one four one four five Kings Street, Toronto.",
-        note: "Initial Address Stated"
-      },
-      {
-        id: 7,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '1:10',
-        timestampSec: 70,
-        durationSec: 6,
-        text: "Let me just confirm that—14145 Kings Street in Toronto... is that right?",
-        note: "Address Sanity Check"
-      },
-      {
-        id: 8,
-        sender: 'user',
-        speakerLabel: 'Caller (David)',
-        time: '1:16',
-        timestampSec: 76,
-        durationSec: 4,
-        text: "No. Only one four five King Street, Toronto.",
-        note: "Correction: 145 King St"
-      },
-      {
-        id: 9,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '1:20',
-        timestampSec: 80,
-        durationSec: 5,
-        text: "Perfect, and then one four five King Street in Toronto. Is that correct?",
-        note: "Address Confirmed"
-      },
-      {
-        id: 10,
-        sender: 'user',
-        speakerLabel: 'Caller (David)',
-        time: '1:25',
-        timestampSec: 85,
-        durationSec: 1,
-        text: "Yeah.",
-        note: "Affirmative"
-      },
-      {
-        id: 11,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '1:26',
-        timestampSec: 86,
-        durationSec: 4,
-        text: "And what is your full name, please?",
-        note: "Caller Identity Intake"
-      },
-      {
-        id: 12,
-        sender: 'user',
-        speakerLabel: 'Caller (David)',
-        time: '1:30',
-        timestampSec: 90,
-        durationSec: 2,
-        text: "My name is actually David.",
-        note: "Name: David"
-      },
-      {
-        id: 13,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '1:32',
-        timestampSec: 92,
-        durationSec: 4,
-        text: "Let me just confirm that spelling—D-A-V-I-D... is that right?",
-        note: "Spelling Check"
-      },
-      {
-        id: 14,
-        sender: 'user',
-        speakerLabel: 'Caller (David)',
-        time: '1:36',
-        timestampSec: 96,
-        durationSec: 2,
-        text: "Yeah. Yeah.",
-        note: "Confirmed"
-      },
-      {
-        id: 15,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '1:38',
-        timestampSec: 98,
-        durationSec: 4,
-        text: "What is the best 10-digit callback number for the technician to reach you?",
-        note: "Phone Number Query"
-      },
-      {
-        id: 16,
-        sender: 'user',
-        speakerLabel: 'Caller (David)',
-        time: '1:42',
-        timestampSec: 102,
-        durationSec: 6,
-        text: "It's actually four one triple five zero one four two.",
-        note: "9-Digit Incomplete Input"
-      },
-      {
-        id: 17,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '1:48',
-        timestampSec: 108,
-        durationSec: 14,
-        text: "Thanks for that. Let me make sure I have that down: 4-1-5-5-5-0-1-4-2 — that’s only nine digits, could you please provide the full 10-digit number?",
-        note: "Entity Normalization: Catches 9 Digits"
-      },
-      {
-        id: 18,
-        sender: 'user',
-        speakerLabel: 'Caller (David)',
-        time: '2:02',
-        timestampSec: 122,
-        durationSec: 4,
-        text: "And the six after four one.",
-        note: "Missing Digit Clarified (Area Code 416)"
-      },
-      {
-        id: 19,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '2:06',
-        timestampSec: 126,
-        durationSec: 7,
-        text: "Got it, so the full number is 4-1-6-5-5-5-0-1-4-2. Is that correct?",
-        note: "GTA Standard Normalized (416-555-0142)"
-      },
-      {
-        id: 20,
-        sender: 'user',
-        speakerLabel: 'Caller (David)',
-        time: '2:13',
-        timestampSec: 133,
-        durationSec: 11,
-        text: "Yeah. Can you please do it? Urgently, I need a technician. As soon as possible so he can fix it and see the problem.",
-        note: "High Urgency Re-Affirmed"
-      },
-      {
-        id: 21,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '2:24',
-        timestampSec: 144,
-        durationSec: 12,
-        text: "Of course. Just to be upfront, our emergency diagnostic dispatch fee is $99 Canadian, and that entire amount gets credited toward any repair work you approve on-site. Does that sound good?",
-        note: "Commercial Terms Lock: $99 CAD Fee"
-      },
-      {
-        id: 22,
-        sender: 'user',
-        speakerLabel: 'Caller (David)',
-        time: '2:36',
-        timestampSec: 156,
-        durationSec: 2,
-        text: "Yeah.",
-        note: "Dispatch Fee Agreed"
-      },
-      {
-        id: 23,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '2:39',
-        timestampSec: 159,
-        durationSec: 11,
-        text: "[Tool Call: check_availability_cal] Let me check the dispatch board real quick... Great news, I have an on-call emergency technician available who can be at your door between 8:00 PM and 9:00 PM today. Does that window work for you?",
-        note: "Cal.com Live Slot Query (2.1s)"
-      },
-      {
-        id: 24,
-        sender: 'user',
-        speakerLabel: 'Caller (David)',
-        time: '2:50',
-        timestampSec: 170,
-        durationSec: 3,
-        text: "Do you actually have for seven PM?",
-        note: "Earlier Window Requested"
-      },
-      {
-        id: 25,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '2:53',
-        timestampSec: 173,
-        durationSec: 6,
-        text: "Right now, the earliest I can offer is between 8:00 PM and 9:00 PM today. Would that work for you?",
-        note: "Dynamic Schedule Guardrail"
-      },
-      {
-        id: 26,
-        sender: 'user',
-        speakerLabel: 'Caller (David)',
-        time: '2:59',
-        timestampSec: 179,
-        durationSec: 3,
-        text: "Yeah. Okay. You can do it again.",
-        note: "8:00-9:00 PM Accepted"
-      },
-      {
-        id: 27,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '3:02',
-        timestampSec: 182,
-        durationSec: 12,
-        text: "Perfect. So just to confirm—an urgent dispatch to 145 King Street, Toronto under David, arriving between 8:00 PM and 9:00 PM. Can I go ahead and lock that in right now?",
-        note: "Pre-Booking Commitment Check"
-      },
-      {
-        id: 28,
-        sender: 'user',
-        speakerLabel: 'Caller (David)',
-        time: '3:14',
-        timestampSec: 194,
-        durationSec: 2,
-        text: "Yeah. Sure.",
-        note: "Commitment Approved"
-      },
-      {
-        id: 29,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '3:17',
-        timestampSec: 197,
-        durationSec: 17,
-        text: "[Tool Call: book_appointment_cal] Give me just a second while I lock that in for you... You're all set, David. Your dispatch is confirmed, and our technician will give you a call 15 minutes before pulling up to 145 King Street. Is there anything else urgent you need me to note down for the technician?",
-        note: "Cal.com Direct Booking Executed"
-      },
-      {
-        id: 30,
-        sender: 'user',
-        speakerLabel: 'Caller (David)',
-        time: '3:34',
-        timestampSec: 214,
-        durationSec: 4,
-        text: "No. Everything is fine. I think that's fine.",
-        note: "Wrap-up Confirmed"
-      },
-      {
-        id: 31,
-        sender: 'agent',
-        speakerLabel: 'Jason (Apex Emergency Dispatch)',
-        time: '3:38',
-        timestampSec: 218,
-        durationSec: 5,
-        text: "Stay safe, and our technician will see you shortly. Have a good night, goodbye! [Tool Call: end_call]",
-        note: "Call Terminated Successfully"
-      }
+    hasFullSyncedAudio: true,
+    simulationLines: [
+      { id: 0, time: 0, speaker: 'AGENT', text: 'Apex Emergency Dispatch, this is Jason. Are you calling about an urgent plumbing, HVAC, or electrical issue?' },
+      { id: 1, time: 4, speaker: 'CALLER', text: 'Yes! A pipe burst under my kitchen sink and water is spraying everywhere.' },
+      { id: 2, time: 9, speaker: 'AGENT', text: 'First, turn the shut-off valve under the sink clockwise to stop the flow. Once that is off, what is your street address and callback number?' },
+      { id: 3, time: 15, speaker: 'CALLER', text: 'Got it turned off. I am at 145 King Street and my number is 416-555-0142.' },
+      { id: 4, time: 20, speaker: 'AGENT', text: 'Got it, 145 King Street. Our emergency call-out fee is $99 CAD, applied toward the repair. Checking our live technician board now.' },
+      { id: 5, time: 26, speaker: 'AGENT', text: '7:00 PM is already assigned, so our earliest emergency arrival window is 8:00 to 9:00 PM tonight. Should I lock that in?' },
+      { id: 6, time: 32, speaker: 'CALLER', text: 'Yes, please book the 8:00 to 9:00 PM window.' },
+      { id: 7, time: 36, speaker: 'AGENT', text: 'You are booked for 8:00 to 9:00 PM tonight at 145 King Street. Our plumber has been dispatched and will text you when en route.' },
+      { id: 8, time: 41, speaker: 'CALLER', text: 'Thank you so much, appreciate the fast help.' }
+    ],
+    simulationThresholds: {
+      intentAt: 1,
+      checkingAt: 4,
+      slotsAt: 5,
+      slotSelectedAt: 6,
+      confirmedAt: 7,
+      actionsAt: 7
+    },
+    fullAudioDuration: 223,
+    fullAudioThresholds: {
+      intentAt: 10,
+      checkingAt: 155,
+      slotsAt: 178,
+      slotSelectedAt: 196,
+      confirmedAt: 209,
+      actionsAt: 215
+    },
+    fullAudioLines: [
+      { id: 0, time: 0, speaker: 'AGENT', text: 'Apex Emergency Dispatch, this is Jason. Are you calling about an urgent plumbing, HVAC, or electrical issue?' },
+      { id: 1, time: 10, speaker: 'CALLER', text: "Yeah, I'm calling about an urgent plumbing issue. Actually, a pipe burst under my kitchen sink, and water is spraying everywhere." },
+      { id: 2, time: 18, speaker: 'AGENT', text: "Got it, let's get that water stopped right away. Can you see the shut-off valve under the sink? Turn it clockwise to close it. If you can't reach it, locate your main water shut-off in the basement or utility room." },
+      { id: 3, time: 34, speaker: 'CALLER', text: "Okay, I'm looking under the sink... yeah, I see the valve. Turning it off right now." },
+      { id: 4, time: 45, speaker: 'AGENT', text: 'Good work. Did the spraying stop?' },
+      { id: 5, time: 48, speaker: 'CALLER', text: 'Yes, it stopped completely.' },
+      { id: 6, time: 51, speaker: 'AGENT', text: "Great, now let's get a plumber out to you. What is your full street address?" },
+      { id: 7, time: 56, speaker: 'CALLER', text: "It's 145 King Street." },
+      { id: 8, time: 62, speaker: 'AGENT', text: 'Just to confirm, is that 1-4-5 King Street in Toronto?' },
+      { id: 9, time: 67, speaker: 'CALLER', text: 'Yes, 145 King Street, Toronto.' },
+      { id: 10, time: 72, speaker: 'AGENT', text: 'Got it. And what is the best 10-digit phone number for our technician to reach you?' },
+      { id: 11, time: 79, speaker: 'CALLER', text: "It's 416-555-014." },
+      { id: 12, time: 86, speaker: 'AGENT', text: 'That came through as nine digits — could you repeat the full 10-digit number for me?' },
+      { id: 13, time: 92, speaker: 'CALLER', text: 'Sorry about that, 416-555-0142.' },
+      { id: 14, time: 101, speaker: 'AGENT', text: 'Perfect, 416-555-0142. Before I pull up the schedule, our emergency dispatch fee is $99 CAD, which goes toward the repair if you proceed. Are you okay with that?' },
+      { id: 15, time: 118, speaker: 'CALLER', text: "Yes, that's fine. Please get someone out as soon as possible." },
+      { id: 16, time: 127, speaker: 'AGENT', text: 'Checking live technician availability for your area right now.' },
+      { id: 17, time: 138, speaker: 'CALLER', text: 'Can anyone make it by 7:00 PM?' },
+      { id: 18, time: 155, speaker: 'AGENT', text: 'Let me verify the 7:00 PM emergency dispatch slot on our live schedule...' },
+      { id: 19, time: 178, speaker: 'AGENT', text: '7:00 PM is already assigned to another emergency call, but we have an 8:00 to 9:00 PM arrival window open tonight. Would you like me to lock that in?' },
+      { id: 20, time: 196, speaker: 'CALLER', text: 'Yes, 8:00 to 9:00 PM works. Book it please.' },
+      { id: 21, time: 204, speaker: 'AGENT', text: 'Booking your emergency plumbing dispatch now...' },
+      { id: 22, time: 209, speaker: 'AGENT', text: 'You are confirmed for 8:00 to 9:00 PM tonight at 145 King Street. Our technician will text 416-555-0142 when heading your way.' },
+      { id: 23, time: 219, speaker: 'CALLER', text: 'Thank you Jason, really appreciate it.' }
     ]
   },
-  "Multilingual Real Estate Voice Agent": {
-    callTitle: "Inbound Buyer Qualification Call (Dubai Marina)",
-    telephonyProvider: "Twilio + Retell AI + ElevenLabs",
-    latency: "440ms Turnaround",
-    languages: ["English", "Arabic", "Hindi"],
-    callOutcome: {
-      action: "Viewing Confirmed & Scheduled",
-      system: "Cal.com + Supabase CRM Sync",
-      details: "Booked viewing for Saturday at 2:00 PM • Buyer intent score: 9.4/10 • WhatsApp reminder dispatched"
+
+  'Inbound Dispatch Voice Agent': {
+    agentName: 'Alex',
+    businessName: 'Ufound Mechanical · Austin',
+    stackLabel: 'Retell AI · Make.com · OSRM',
+    callerRoleLabel: 'Homeowner',
+    intentLabel: 'HVAC diagnostic triage',
+    extractedHint: 'AC warm air + compressor rattle · Austin, TX',
+    checkingLabel: 'Geocoding address & computing OSRM transit (<15 min)...',
+    slotsTitle: 'Geo-fenced HVAC windows · Wed (Tech #3)',
+    slots: [
+      { id: '0800', label: '8:00 – 10:00 AM', sublabel: '24 min drive', status: 'unavailable' },
+      { id: '1000', label: '10:00 AM – 12:00 PM', sublabel: '11.4 min drive', status: 'open' },
+      { id: '1300', label: '1:00 – 3:00 PM', sublabel: '9.8 min drive', status: 'open' }
+    ],
+    selectedSlotId: '1000',
+    confirmationTitle: 'Dispatch handoff ready',
+    confirmationFields: [
+      { label: 'Address', value: '2410 S Congress Ave, Austin' },
+      { label: 'Trade & Unit', value: 'HVAC · Outdoor Condenser' },
+      { label: 'Arrival Window', value: 'Wed · 10:00 AM – 12:00 PM' },
+      { label: 'OSRM Transit', value: '11.4 min (Under 15-min cap)' }
+    ],
+    followUpActions: [
+      { id: 'osrm', label: 'OSRM road-network route verified (11.4 min)' },
+      { id: 'valtown', label: 'Val.town 2-hour window rule passed' },
+      { id: 'queue', label: 'Structured ticket queued for human dispatch' }
+    ],
+    priorCallLogs: [
+      { id: 'prev-1', caller: '1104 Barton Springs Rd', detail: 'Plumbing · 1:00–3:00 PM', timeLabel: '18m ago', status: 'Queued' },
+      { id: 'prev-2', caller: '3820 Lamar Blvd', detail: 'Electrical · Thu 9:00 AM', timeLabel: '51m ago', status: 'Queued' }
+    ],
+    completedCallLog: {
+      id: 'curr-ufound',
+      caller: '2410 S Congress Ave',
+      detail: 'HVAC · Wed 10:00 AM–12:00 PM',
+      timeLabel: 'Just now',
+      status: 'Queued',
+      isCurrent: true
     },
-    dialogue: [
-      {
-        id: 1,
-        sender: 'agent',
-        speakerLabel: 'AI Voice Agent (Sophia)',
-        time: '0:00',
-        timestampSec: 0,
-        durationSec: 5,
-        text: "Hello! Thank you for reaching out to Nordic Living Luxury Properties. I can assist you in English, Arabic, or Hindi. What kind of property are you searching for today?",
-        note: "Language & Intent Detection Active"
-      },
-      {
-        id: 2,
-        sender: 'user',
-        speakerLabel: 'Inbound Buyer (Omar)',
-        time: '0:05',
-        timestampSec: 5,
-        durationSec: 6,
-        text: "Hi! I'm looking for a 3-bedroom apartment with a sea view in Dubai Marina. My budget is around 3.5 million AED.",
-        note: "Budget & Location Tagged"
-      },
-      {
-        id: 3,
-        sender: 'agent',
-        speakerLabel: 'AI Voice Agent (Sophia)',
-        time: '0:11',
-        timestampSec: 11,
-        durationSec: 7,
-        text: "Perfect choice! Dubai Marina has prime rental yields. Querying active inventory... I found a high-floor corner unit with unobstructed sea views in Marina Gate at 3.4M AED.",
-        note: "Supabase Vector Search Query (320ms)"
-      },
-      {
-        id: 4,
-        sender: 'user',
-        speakerLabel: 'Inbound Buyer (Omar)',
-        time: '0:18',
-        timestampSec: 18,
-        durationSec: 5,
-        text: "That sounds right on target. Can we schedule an in-person viewing for this Saturday afternoon?",
-        note: "Appointment Intent Detected"
-      },
-      {
-        id: 5,
-        sender: 'agent',
-        speakerLabel: 'AI Voice Agent (Sophia)',
-        time: '0:23',
-        timestampSec: 23,
-        durationSec: 8,
-        text: "Certainly! I have an open slot with our senior agent at 2:00 PM this Saturday. Locking that in on Cal.com right now... Confirmed! An SMS and calendar invite have just been sent to your phone.",
-        note: "Cal.com API Hook Triggered (200 OK)"
-      }
-    ]
+    hasFullSyncedAudio: false,
+    simulationLines: [
+      { id: 0, time: 0, speaker: 'AGENT', text: 'Thank you for calling Ufound Mechanical in Austin, this is Alex. Are you calling about an HVAC, plumbing, or electrical issue?' },
+      { id: 1, time: 6, speaker: 'CALLER', text: "Hi, it's our AC unit. It stopped blowing cold air about an hour ago and the outdoor unit is making a rattling noise." },
+      { id: 2, time: 13, speaker: 'AGENT', text: "Got it — AC not cooling with rattling from the outdoor condenser. What is the full street address so I can check our technician routes?" },
+      { id: 3, time: 20, speaker: 'CALLER', text: "We're at 2410 South Congress Avenue, Austin, Texas." },
+      { id: 4, time: 26, speaker: 'AGENT', text: 'Checking our HVAC technician schedule and drive times near South Congress now...' },
+      { id: 5, time: 33, speaker: 'AGENT', text: 'Our closest HVAC tech is 11 minutes away tomorrow morning. We have two-hour windows open at 10:00 AM to 12:00 PM or 1:00 PM to 3:00 PM. Which works best?' },
+      { id: 6, time: 42, speaker: 'CALLER', text: '10:00 AM to 12:00 PM tomorrow would be great.' },
+      { id: 7, time: 47, speaker: 'AGENT', text: "Perfect. I've logged your HVAC details and preferred 10:00 AM to 12:00 PM window for our dispatch team — you'll get a confirmation text shortly." }
+    ],
+    simulationThresholds: {
+      intentAt: 1,
+      checkingAt: 4,
+      slotsAt: 5,
+      slotSelectedAt: 6,
+      confirmedAt: 7,
+      actionsAt: 7
+    }
   },
-  "AI Booking Voice Receptionist for Restaurants": {
-    callTitle: "Inbound Dining Reservation & Table Triage (Sonder Copenhagen)",
-    telephonyProvider: "Retell AI + Deepgram Nova-2 + n8n + Airtable",
-    latency: "380ms Turnaround",
-    languages: ["English", "Danish"],
-    callOutcome: {
-      action: "Table Reserved & Dynamic Conflict Triage Solved",
-      system: "Airtable Floor Plan + Google Calendar + Email Dispatch",
-      details: "Table for 3 confirmed for Sept 16 at 4:30 PM • 5:00 PM conflict triaged to 4:30 PM • Confirmation dispatched to caller email & phone"
+
+  'Multilingual Real Estate Voice Agent': {
+    agentName: 'Sophia',
+    businessName: 'Nordic Living · Dubai',
+    stackLabel: 'Retell AI · Supabase · Cal.com',
+    callerRoleLabel: 'Buyer',
+    intentLabel: 'Property qualification & viewing',
+    extractedHint: '3-Bed Sea View · Dubai Marina · 3.5M AED',
+    checkingLabel: 'Searching Supabase listings & Cal.com advisor slots...',
+    slotsTitle: 'Private viewing slots · Marina Gate (3.4M AED)',
+    slots: [
+      { id: 'sat11', label: 'Sat · 11:00 AM', sublabel: 'Booked', status: 'unavailable' },
+      { id: 'sat14', label: 'Sat · 2:00 PM', sublabel: 'Advisor open', status: 'open' },
+      { id: 'sun16', label: 'Sun · 4:00 PM', sublabel: 'Advisor open', status: 'open' }
+    ],
+    selectedSlotId: 'sat14',
+    confirmationTitle: 'Private viewing scheduled',
+    confirmationFields: [
+      { label: 'Listing Match', value: 'Marina Gate · 3BR Sea View' },
+      { label: 'Price / Budget', value: '3.4M AED (Under 3.5M)' },
+      { label: 'Viewing Time', value: 'Saturday · 2:00 PM GST' },
+      { label: 'Language', value: 'English / Arabic / Hindi' }
+    ],
+    followUpActions: [
+      { id: 'cal', label: 'Viewing booked in Cal.com calendar' },
+      { id: 'sms', label: 'Property brochure & map pin sent via SMS' },
+      { id: 'db', label: 'Buyer profile synced to Supabase CRM' }
+    ],
+    priorCallLogs: [
+      { id: 'prev-1', caller: 'Tariq Al-Sayed', detail: 'Palm Jumeirah · Fri 4:00 PM', timeLabel: '31m ago', status: 'Booked' },
+      { id: 'prev-2', caller: 'Priya Nair', detail: 'Creek Harbour · Sun 11:00 AM', timeLabel: '1h ago', status: 'Booked' }
+    ],
+    completedCallLog: {
+      id: 'curr-nordic',
+      caller: 'Marina Gate Buyer',
+      detail: '3BR Sea View · Sat 2:00 PM',
+      timeLabel: 'Just now',
+      status: 'Booked',
+      isCurrent: true
     },
-    dialogue: [
-      {
-        id: 1,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '0:00',
-        timestampSec: 0,
-        durationSec: 9,
-        text: "Hi, thanks for calling Sonder Copenhagen. This is Lucas. I can help you book a table or answer questions about our menu. How can I help?",
-        note: "Inbound Call Handshake • Deepgram Nova-2"
-      },
-      {
-        id: 2,
-        sender: 'user',
-        speakerLabel: 'Alex (Caller)',
-        time: '0:09',
-        timestampSec: 9,
-        durationSec: 6,
-        text: "Yeah, hi. Actually, I wanted to book a reservation for my family.",
-        note: "Intent: Table Booking"
-      },
-      {
-        id: 3,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '0:15',
-        timestampSec: 15,
-        durationSec: 8,
-        text: "Lovely. I'd be happy to get that sorted. What name should I put the reservation under?",
-        note: "Caller Identification Phase"
-      },
-      {
-        id: 4,
-        sender: 'user',
-        speakerLabel: 'Alex (Caller)',
-        time: '0:23',
-        timestampSec: 23,
-        durationSec: 2,
-        text: "Uh, Alex.",
-        note: "Name: Alex"
-      },
-      {
-        id: 5,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '0:25',
-        timestampSec: 25,
-        durationSec: 5,
-        text: "Let me just read that back: A-L-E-X. Is that right?",
-        note: "Acoustic Readback Verification"
-      },
-      {
-        id: 6,
-        sender: 'user',
-        speakerLabel: 'Alex (Caller)',
-        time: '0:30',
-        timestampSec: 30,
-        durationSec: 2,
-        text: "Yeah, it's right.",
-        note: "Caller Confirmed"
-      },
-      {
-        id: 7,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '0:32',
-        timestampSec: 32,
-        durationSec: 4,
-        text: "Perfect, Alex. And how many guests will be joining you?",
-        note: "Party Size Extraction"
-      },
-      {
-        id: 8,
-        sender: 'user',
-        speakerLabel: 'Alex (Caller)',
-        time: '0:36',
-        timestampSec: 36,
-        durationSec: 3,
-        text: "I think it will be just three of us.",
-        note: "Party Size: 3"
-      },
-      {
-        id: 9,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '0:39',
-        timestampSec: 39,
-        durationSec: 5,
-        text: "Lovely, a table for three, nice. And what date were you thinking?",
-        note: "Date Query"
-      },
-      {
-        id: 10,
-        sender: 'user',
-        speakerLabel: 'Alex (Caller)',
-        time: '0:44',
-        timestampSec: 44,
-        durationSec: 3,
-        text: "I was thinking maybe tomorrow.",
-        note: "Relative Date Expression"
-      },
-      {
-        id: 11,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '0:47',
-        timestampSec: 47,
-        durationSec: 5,
-        text: "Oh, tomorrow. Let me make sure we can get you in. And what time works best for you?",
-        note: "Time Slot Inquiry"
-      },
-      {
-        id: 12,
-        sender: 'user',
-        speakerLabel: 'Alex (Caller)',
-        time: '0:52',
-        timestampSec: 52,
-        durationSec: 3,
-        text: "Uh, I think 5:00 p.m.",
-        note: "Target Slot: 17:00"
-      },
-      {
-        id: 13,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '0:55',
-        timestampSec: 55,
-        durationSec: 12,
-        text: "Let me just check availability for tomorrow at 5:00 p.m. Hmm, it looks like 5:00 p.m. tomorrow is fully booked, unfortunately. Would a slightly different time work, maybe a bit earlier or later?",
-        note: "Airtable Availability Check • Fully Booked Triage"
-      },
-      {
-        id: 14,
-        sender: 'user',
-        speakerLabel: 'Alex (Caller)',
-        time: '1:07',
-        timestampSec: 67,
-        durationSec: 3,
-        text: "How about 5:30?",
-        note: "Alternative Inquired"
-      },
-      {
-        id: 15,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '1:10',
-        timestampSec: 70,
-        durationSec: 13,
-        text: "5:30 is just outside the available slots, but we do have availability at 4:30 or from 6:30 onwards tomorrow. Would either of those work for you?",
-        note: "Dynamic Slot Negotiation (4:30 PM & 6:30 PM Open)"
-      },
-      {
-        id: 16,
-        sender: 'user',
-        speakerLabel: 'Alex (Caller)',
-        time: '1:23',
-        timestampSec: 83,
-        durationSec: 4,
-        text: "Uh, can we go with 4:30?",
-        note: "Slot Selection: 16:30"
-      },
-      {
-        id: 17,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '1:27',
-        timestampSec: 87,
-        durationSec: 7,
-        text: "4:30 works perfectly. Let me just confirm that for you. And what date did you want again?",
-        note: "Confirmation Loop"
-      },
-      {
-        id: 18,
-        sender: 'user',
-        speakerLabel: 'Alex (Caller)',
-        time: '1:34',
-        timestampSec: 94,
-        durationSec: 5,
-        text: "Yeah, definitely tomorrow. Uh, I think it's 16th September, right?",
-        note: "Date Locked: 16th September"
-      },
-      {
-        id: 19,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '1:39',
-        timestampSec: 99,
-        durationSec: 10,
-        text: "Right, tomorrow is the 16th of September. Great, and what's the best email address for you to send the confirmation to?",
-        note: "Contact Intake: Email"
-      },
-      {
-        id: 20,
-        sender: 'user',
-        speakerLabel: 'Alex (Caller)',
-        time: '1:50',
-        timestampSec: 110,
-        durationSec: 3,
-        text: "Uh, aesthetic.maham@gmail.com",
-        note: "Email Captured"
-      },
-      {
-        id: 21,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '1:54',
-        timestampSec: 114,
-        durationSec: 3,
-        text: "Got it. aesthetic.maham@gmail.com. Is that right?",
-        note: "Email Readback Verification"
-      },
-      {
-        id: 22,
-        sender: 'user',
-        speakerLabel: 'Alex (Caller)',
-        time: '1:59',
-        timestampSec: 119,
-        durationSec: 2,
-        text: "Yeah, perfect.",
-        note: "Email Confirmed"
-      },
-      {
-        id: 23,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '2:02',
-        timestampSec: 122,
-        durationSec: 4,
-        text: "Great. And a phone number, just in case we need to reach you?",
-        note: "Phone Number Query"
-      },
-      {
-        id: 24,
-        sender: 'user',
-        speakerLabel: 'Alex (Caller)',
-        time: '2:08',
-        timestampSec: 128,
-        durationSec: 5,
-        text: "Yeah, it is 452-680-68.",
-        note: "Caller Line: 452 680 68"
-      },
-      {
-        id: 25,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '2:14',
-        timestampSec: 134,
-        durationSec: 4,
-        text: "So, that's 452-680-68, correct?",
-        note: "Phone Number Readback"
-      },
-      {
-        id: 26,
-        sender: 'user',
-        speakerLabel: 'Alex (Caller)',
-        time: '2:20',
-        timestampSec: 140,
-        durationSec: 1,
-        text: "Yeah.",
-        note: "Phone Confirmed"
-      },
-      {
-        id: 27,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '2:21',
-        timestampSec: 141,
-        durationSec: 9,
-        text: "Perfect. So, just to confirm: a table for three under Alex, this 16th of September at 4:30 p.m. Does that all sound right?",
-        note: "Full Booking Summary Review"
-      },
-      {
-        id: 28,
-        sender: 'user',
-        speakerLabel: 'Alex (Caller)',
-        time: '2:32',
-        timestampSec: 152,
-        durationSec: 1,
-        text: "Yeah, that's perfect.",
-        note: "Final Caller Consent"
-      },
-      {
-        id: 29,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '2:34',
-        timestampSec: 154,
-        durationSec: 6,
-        text: "Brilliant. Give me just one moment while I lock that in for you. Logging the booking details...",
-        note: "n8n Webhook: Lock Table in Airtable POS & GCal"
-      },
-      {
-        id: 30,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '2:43',
-        timestampSec: 163,
-        durationSec: 7,
-        text: "You're all set, Alex. Your table is booked, and I've just sent a confirmation to your email. Is there anything else I can help you with today?",
-        note: "Dispatched Confirmation Email (200 OK)"
-      },
-      {
-        id: 31,
-        sender: 'user',
-        speakerLabel: 'Alex (Caller)',
-        time: '2:54',
-        timestampSec: 174,
-        durationSec: 1,
-        text: "No, that's perfect. Thank you.",
-        note: "Caller Satisfied"
-      },
-      {
-        id: 32,
-        sender: 'agent',
-        speakerLabel: 'Lucas (AI Receptionist)',
-        time: '2:56',
-        timestampSec: 176,
-        durationSec: 5,
-        text: "Wonderful. We look forward to seeing you on the 16th. Have a great evening. Goodbye.",
-        note: "Call Wrap-Up & Graceful Hangup"
-      }
-    ]
+    hasFullSyncedAudio: false,
+    simulationLines: [
+      { id: 0, time: 0, speaker: 'AGENT', text: 'Hello, this is Sophia calling from Nordic Living Properties in Dubai. Are you still exploring luxury apartments in Dubai Marina?' },
+      { id: 1, time: 6, speaker: 'CALLER', text: 'Yes, I am looking for a three-bedroom apartment with a sea view, ideally around 3.5 million AED.' },
+      { id: 2, time: 13, speaker: 'AGENT', text: 'Let me search our live Dubai Marina inventory and check viewing availability for you right now.' },
+      { id: 3, time: 19, speaker: 'AGENT', text: 'We have a 3-bedroom sea-view unit at Marina Gate listed at 3.4 million AED. We have private viewings open Saturday at 2:00 PM or Sunday at 4:00 PM.' },
+      { id: 4, time: 27, speaker: 'CALLER', text: 'Saturday at 2:00 PM works nicely for me.' },
+      { id: 5, time: 31, speaker: 'AGENT', text: "You're confirmed for Saturday at 2:00 PM at Marina Gate. I've sent the calendar invite and property brochure directly to your phone." }
+    ],
+    simulationThresholds: {
+      intentAt: 1,
+      checkingAt: 2,
+      slotsAt: 3,
+      slotSelectedAt: 4,
+      confirmedAt: 5,
+      actionsAt: 5
+    }
   },
-  "Healthcare Voice Agent": {
-    callTitle: "Patient Clinic Intake & Appointment Rescheduling",
-    telephonyProvider: "Twilio + Vapi + ElevenLabs",
-    latency: "410ms Turnaround",
-    languages: ["English"],
-    callOutcome: {
-      action: "Doctor Consultation Rescheduled",
-      system: "EMR Webhook + Calendar Sync",
-      details: "Moved checkup to Tuesday 10:30 AM • Verified patient DOB • Automated reminder queued"
+
+  'Lead-Generation Voice Agent': {
+    agentName: 'Maya',
+    businessName: 'Apex Outbound SDR',
+    stackLabel: 'Vapi · ElevenLabs · HubSpot',
+    callerRoleLabel: 'Prospect',
+    intentLabel: 'Outbound B2B qualification',
+    extractedHint: '45-seat ops team · High CRM manual friction',
+    checkingLabel: 'Scoring prospect & querying AE discovery calendar...',
+    slotsTitle: 'AE discovery call slots · EST',
+    slots: [
+      { id: 'thu10', label: 'Thu · 10:00 AM', sublabel: 'Unavailable', status: 'unavailable' },
+      { id: 'thu1430', label: 'Thu · 2:30 PM', sublabel: 'AE Available', status: 'open' },
+      { id: 'fri11', label: 'Fri · 11:00 AM', sublabel: 'AE Available', status: 'open' }
+    ],
+    selectedSlotId: 'thu1430',
+    confirmationTitle: 'Qualified demo booked',
+    confirmationFields: [
+      { label: 'Prospect', value: 'Marcus Vance · ScaleOps' },
+      { label: 'Team Size', value: '45 Seats (Decision Maker)' },
+      { label: 'Demo Time', value: 'Thursday · 2:30 PM EST' },
+      { label: 'Lead Score', value: '94 / 100 · Hot SQL' }
+    ],
+    followUpActions: [
+      { id: 'hubspot', label: 'HubSpot deal moved to SQL stage' },
+      { id: 'invite', label: 'Calendar invite sent to marcus@scaleops.io' },
+      { id: 'slack', label: 'Account Executive notified in Slack' }
+    ],
+    priorCallLogs: [
+      { id: 'prev-1', caller: 'Elena Rostova', detail: 'FinCore · Fri 1:00 PM', timeLabel: '19m ago', status: 'Qualified' },
+      { id: 'prev-2', caller: 'Jordan Blake', detail: 'CloudGrid · Callback Req', timeLabel: '48m ago', status: 'Follow-up' }
+    ],
+    completedCallLog: {
+      id: 'curr-sdr',
+      caller: 'Marcus Vance',
+      detail: 'ScaleOps · Thu 2:30 PM Demo',
+      timeLabel: 'Just now',
+      status: 'Qualified',
+      isCurrent: true
     },
-    dialogue: [
-      {
-        id: 1,
-        sender: 'agent',
-        speakerLabel: 'Clinical AI Assistant (MediVoice)',
-        time: '0:00',
-        timestampSec: 0,
-        durationSec: 5,
-        text: "Thank you for calling Northside Family Health. To keep your information secure, could you please verify your name and date of birth?",
-        note: "HIPAA Compliant Verification"
-      },
-      {
-        id: 2,
-        sender: 'user',
-        speakerLabel: 'Patient (David)',
-        time: '0:05',
-        timestampSec: 5,
-        durationSec: 5,
-        text: "Hello, yes. It's David Miller, date of birth March 14, 1988. I need to reschedule my consultation.",
-        note: "Patient ID Authenticated"
-      },
-      {
-        id: 3,
-        sender: 'agent',
-        speakerLabel: 'Clinical AI Assistant (MediVoice)',
-        time: '0:10',
-        timestampSec: 10,
-        durationSec: 7,
-        text: "Thank you, David. I see your appointment with Dr. Henderson is currently set for tomorrow at 9:00 AM. Would you like to move it to Tuesday morning at 10:30 AM instead?",
-        note: "EMR Schedule Checked"
-      },
-      {
-        id: 4,
-        sender: 'user',
-        speakerLabel: 'Patient (David)',
-        time: '0:17',
-        timestampSec: 17,
-        durationSec: 3,
-        text: "Tuesday at 10:30 AM works much better for me, thank you.",
-        note: "Slot Confirmed by Patient"
-      },
-      {
-        id: 5,
-        sender: 'agent',
-        speakerLabel: 'Clinical AI Assistant (MediVoice)',
-        time: '0:20',
-        timestampSec: 20,
-        durationSec: 6,
-        text: "You're all set! I have updated your appointment in our clinical system to Tuesday at 10:30 AM. A confirmation text is on its way. Have a wonderful day!",
-        note: "EMR Sync Complete"
-      }
-    ]
+    hasFullSyncedAudio: false,
+    simulationLines: [
+      { id: 0, time: 0, speaker: 'AGENT', text: 'Hi Marcus, this is Maya calling from Apex Automation. I saw your team at ScaleOps is expanding ops — quick question, how are you handling inbound lead routing right now?' },
+      { id: 1, time: 6, speaker: 'CALLER', text: 'Honestly our reps are spending two hours a day updating HubSpot manually and calling back web leads too late.' },
+      { id: 2, time: 13, speaker: 'AGENT', text: 'That is exactly what our voice and CRM pipeline eliminates. Let me pull up our solutions architect calendar to show you a 15-minute live walkthrough.' },
+      { id: 3, time: 19, speaker: 'AGENT', text: 'Thursday morning is packed, but we have Thursday at 2:30 PM EST or Friday at 11:00 AM EST open. Which fits better?' },
+      { id: 4, time: 26, speaker: 'CALLER', text: 'Thursday at 2:30 PM works well.' },
+      { id: 5, time: 30, speaker: 'AGENT', text: 'Locked in for Thursday at 2:30 PM EST. Your invite is in your inbox and our AE has all your notes ready.' }
+    ],
+    simulationThresholds: {
+      intentAt: 1,
+      checkingAt: 2,
+      slotsAt: 3,
+      slotSelectedAt: 4,
+      confirmedAt: 5,
+      actionsAt: 5
+    }
+  },
+
+  'Property Inbound Voice Agent': {
+    agentName: 'Layla',
+    businessName: 'Downtown Dubai Advisory',
+    stackLabel: 'Vapi · n8n · Twilio',
+    callerRoleLabel: 'Buyer',
+    intentLabel: 'Inbound apartment viewing',
+    extractedHint: '2-Bed Downtown · 3.5M AED budget',
+    checkingLabel: 'Matching Downtown listings & advisor slots...',
+    slotsTitle: 'Private tour availability · Boulevard Plaza',
+    slots: [
+      { id: 'thu10', label: 'Thu · 10:00 AM', sublabel: 'Tour open', status: 'open' },
+      { id: 'thu15', label: 'Thu · 3:00 PM', sublabel: 'Tour open', status: 'open' },
+      { id: 'fri11', label: 'Fri · 11:00 AM', sublabel: 'Booked', status: 'unavailable' }
+    ],
+    selectedSlotId: 'thu10',
+    confirmationTitle: 'Property tour booked',
+    confirmationFields: [
+      { label: 'Buyer', value: 'Omar Al-Mansoor' },
+      { label: 'Residence', value: 'Boulevard Plaza · 2BR' },
+      { label: 'Tour Time', value: 'Thursday · 10:00 AM GST' },
+      { label: 'Budget', value: '3.5M AED Verified' }
+    ],
+    followUpActions: [
+      { id: 'gcal', label: 'Viewing synced to advisor Google Calendar' },
+      { id: 'wa', label: 'Floor plan & location pin sent via SMS' },
+      { id: 'crm', label: 'Buyer preferences logged via n8n webhook' }
+    ],
+    priorCallLogs: [
+      { id: 'prev-1', caller: 'Nadia Karim', detail: 'Address Downtown · Wed 5 PM', timeLabel: '26m ago', status: 'Booked' },
+      { id: 'prev-2', caller: 'Liam Mercer', detail: 'Business Bay · Fri 2 PM', timeLabel: '1h ago', status: 'Booked' }
+    ],
+    completedCallLog: {
+      id: 'curr-prop',
+      caller: 'Omar Al-Mansoor',
+      detail: 'Boulevard Plaza · Thu 10 AM',
+      timeLabel: 'Just now',
+      status: 'Booked',
+      isCurrent: true
+    },
+    hasFullSyncedAudio: false,
+    simulationLines: [
+      { id: 0, time: 0, speaker: 'AGENT', text: 'Thank you for calling Downtown Dubai Advisory, this is Layla. Are you calling to inquire about a specific property or schedule a viewing?' },
+      { id: 1, time: 6, speaker: 'CALLER', text: 'Hi Layla, I am Omar. I am looking for a 2-bedroom apartment in Downtown Dubai around 3.5 million AED.' },
+      { id: 2, time: 13, speaker: 'AGENT', text: 'Lovely — let me match your criteria against our active Downtown residences and pull our open viewing windows.' },
+      { id: 3, time: 19, speaker: 'AGENT', text: 'We have a prime 2-bedroom unit in Boulevard Plaza right at 3.5 million AED. Our advisor has tours open Thursday at 10:00 AM or 3:00 PM.' },
+      { id: 4, time: 26, speaker: 'CALLER', text: 'Thursday morning at 10:00 AM is perfect.' },
+      { id: 5, time: 30, speaker: 'AGENT', text: 'Confirmed for Thursday at 10:00 AM, Omar. I have just texted you the floor plan and building entrance details.' }
+    ],
+    simulationThresholds: {
+      intentAt: 1,
+      checkingAt: 2,
+      slotsAt: 3,
+      slotSelectedAt: 4,
+      confirmedAt: 5,
+      actionsAt: 5
+    }
+  },
+
+  'Healthcare Voice Agent': {
+    agentName: 'MediVoice',
+    businessName: 'Northside Family Health',
+    stackLabel: 'Twilio · n8n · Calendly',
+    callerRoleLabel: 'Patient',
+    intentLabel: 'Appointment reschedule',
+    extractedHint: 'Follow-up with Dr. Miller · HIPAA verified',
+    checkingLabel: 'Verifying DOB & checking Dr. Miller’s calendar...',
+    slotsTitle: 'Available appointments · Dr. Miller',
+    slots: [
+      { id: 'tue09', label: 'Tue · 9:00 AM', sublabel: 'Booked', status: 'unavailable' },
+      { id: 'tue1030', label: 'Tue · 10:30 AM', sublabel: 'Available', status: 'open' },
+      { id: 'wed14', label: 'Wed · 2:00 PM', sublabel: 'Available', status: 'open' }
+    ],
+    selectedSlotId: 'tue1030',
+    confirmationTitle: 'Appointment confirmed',
+    confirmationFields: [
+      { label: 'Patient', value: 'Verified (DOB 04/12/88)' },
+      { label: 'Visit Type', value: 'Follow-Up Consultation' },
+      { label: 'Time', value: 'Tuesday · 10:30 AM' },
+      { label: 'Provider', value: 'Dr. Miller' }
+    ],
+    followUpActions: [
+      { id: 'sms', label: 'Confirmation SMS sent to patient' },
+      { id: 'emr', label: 'Synced to clinic calendar & EMR' },
+      { id: 'reminder', label: '24-hour pre-visit reminder queued' }
+    ],
+    priorCallLogs: [
+      { id: 'prev-1', caller: 'Sarah M.', detail: 'Annual Checkup · Mon 9:15 AM', timeLabel: '16m ago', status: 'Booked' },
+      { id: 'prev-2', caller: 'David K.', detail: 'Lab Review · Wed 11:00 AM', timeLabel: '38m ago', status: 'Booked' }
+    ],
+    completedCallLog: {
+      id: 'curr-health',
+      caller: 'Verified Patient',
+      detail: 'Dr. Miller · Tue 10:30 AM',
+      timeLabel: 'Just now',
+      status: 'Booked',
+      isCurrent: true
+    },
+    hasFullSyncedAudio: false,
+    simulationLines: [
+      { id: 0, time: 0, speaker: 'AGENT', text: 'Northside Family Health, this is MediVoice. How can I assist you with your care today?' },
+      { id: 1, time: 5, speaker: 'CALLER', text: 'Hi, I need to reschedule my follow-up appointment with Dr. Miller to next week.' },
+      { id: 2, time: 11, speaker: 'AGENT', text: 'I can help with that. Could you please confirm your date of birth so I can pull up your chart?' },
+      { id: 3, time: 16, speaker: 'CALLER', text: 'Sure, it is April 12th, 1988.' },
+      { id: 4, time: 21, speaker: 'AGENT', text: 'Thank you, your identity is verified. Dr. Miller has openings Tuesday at 10:30 AM or Wednesday at 2:00 PM. Which works best?' },
+      { id: 5, time: 28, speaker: 'CALLER', text: 'Tuesday at 10:30 AM works great.' },
+      { id: 6, time: 32, speaker: 'AGENT', text: "You're all set for Tuesday at 10:30 AM with Dr. Miller. A confirmation text and calendar reminder have been sent." }
+    ],
+    simulationThresholds: {
+      intentAt: 1,
+      checkingAt: 3,
+      slotsAt: 4,
+      slotSelectedAt: 5,
+      confirmedAt: 6,
+      actionsAt: 6
+    }
   }
 };
 
-// Fallback script for other voice agent projects
-const DEFAULT_SCRIPT: ScriptConfig = {
-  callTitle: "Production Voice Agent Call Sample",
-  telephonyProvider: "Retell AI + ElevenLabs + n8n",
-  latency: "Sub-500ms Turnaround",
-  languages: ["English"],
-  callOutcome: {
-    action: "Call Handled End-to-End",
-    system: "n8n Webhook + Database Sync",
-    details: "Lead captured, CRM updated, and follow-up automated with zero human agent intervention."
-  },
-  dialogue: [
-    {
-      id: 1,
-      sender: 'agent',
-      speakerLabel: 'AI Voice Agent',
-      time: '0:00',
-      timestampSec: 0,
-      durationSec: 5,
-      text: "Hello! I am an autonomous AI Voice Agent. How can I assist you with your inquiry today?",
-      note: "Live Speech Synthesis Active"
-    },
-    {
-      id: 2,
-      sender: 'user',
-      speakerLabel: 'Inbound Caller',
-      time: '0:05',
-      timestampSec: 5,
-      durationSec: 4,
-      text: "Hi, I wanted to learn how quickly this system responds and if it connects to our backend CRM.",
-      note: "Intent Recognition"
-    },
-    {
-      id: 3,
-      sender: 'agent',
-      speakerLabel: 'AI Voice Agent',
-      time: '0:09',
-      timestampSec: 9,
-      durationSec: 6,
-      text: "Yes! I operate with sub-450ms voice latency, understand natural interruptions, and trigger n8n webhooks to update CRMs in real time.",
-      note: "Function Calling Triggered"
-    },
-    {
-      id: 4,
-      sender: 'user',
-      speakerLabel: 'Inbound Caller',
-      time: '0:15',
-      timestampSec: 15,
-      durationSec: 3,
-      text: "That sounds incredible. Can you log this call and send me a confirmation?",
-      note: "Action Request"
-    },
-    {
-      id: 5,
-      sender: 'agent',
-      speakerLabel: 'AI Voice Agent',
-      time: '0:18',
-      timestampSec: 18,
-      durationSec: 5,
-      text: "Done! Your contact information and call summary have been securely logged. It was a pleasure speaking with you!",
-      note: "Database & SMS Dispatched"
-    }
-  ]
+const DEFAULT_DEMO_CONFIG: VoiceDemoConfig = VOICE_DEMO_CONFIGS['AI Booking Voice Receptionist for Restaurants'];
+
+const formatTime = (seconds: number) => {
+  if (!seconds || isNaN(seconds)) return '0:00';
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
 };
 
-interface VoiceCallTranscriptPlayerProps {
-  project: Project;
-}
+export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ project }) => {
+  const config = useMemo<VoiceDemoConfig>(
+    () => VOICE_DEMO_CONFIGS[project.title] || DEFAULT_DEMO_CONFIG,
+    [project.title]
+  );
 
-export const VoiceCallTranscriptPlayer: React.FC<VoiceCallTranscriptPlayerProps> = ({ project }) => {
-  const config = VOICE_PROJECT_SCRIPTS[project.title] || DEFAULT_SCRIPT;
-  const totalCallSeconds = config.dialogue.reduce((acc, curr) => Math.max(acc, curr.timestampSec + curr.durationSec), 25);
+  // Mode: 'simulation' (fast crisp Skimmy-style live walkthrough) vs 'audio' (full synced production audio)
+  const [mode, setMode] = useState<'simulation' | 'audio'>('simulation');
+  const [simStep, setSimStep] = useState<number>(0);
+  const [typedChars, setTypedChars] = useState<number>(0);
+  const [isSimPlaying, setIsSimPlaying] = useState<boolean>(false);
+  const [isSimCompleted, setIsSimCompleted] = useState<boolean>(false);
+  const [hasAutoStarted, setHasAutoStarted] = useState<boolean>(false);
 
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentSeconds, setCurrentSeconds] = useState(0);
-  const [activeLineId, setActiveLineId] = useState<number>(1);
-  const [isMuted, setIsMuted] = useState(false);
-  const [playbackSpeed, setPlaybackSpeed] = useState<number>(1.0);
-  const [copied, setCopied] = useState(false);
+  // Real audio state (either full synced audio or standalone voice sample)
+  const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(false);
+  const [audioCurrentTime, setAudioCurrentTime] = useState<number>(0);
+  const [audioDuration, setAudioDuration] = useState<number>(config.fullAudioDuration || 0);
+  const [isMuted, setIsMuted] = useState<boolean>(false);
+  const [playbackRate, setPlaybackRate] = useState<number>(1);
+  const [copied, setCopied] = useState<boolean>(false);
 
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const transcriptContainerRef = useRef<HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const transcriptScrollRef = useRef<HTMLDivElement>(null);
+  const rightScrollRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
 
-  // Determine current active line based on playback time
+  // Reset cleanly when switching projects
   useEffect(() => {
-    const found = config.dialogue.find(
-      (line) => currentSeconds >= line.timestampSec && currentSeconds < (line.timestampSec + line.durationSec)
+    setMode('simulation');
+    setSimStep(0);
+    setTypedChars(0);
+    setIsSimPlaying(false);
+    setIsSimCompleted(false);
+    setHasAutoStarted(false);
+    setIsAudioPlaying(false);
+    setAudioCurrentTime(0);
+    setAudioDuration(config.fullAudioDuration || 0);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+  }, [project.title, config.fullAudioDuration]);
+
+  // Auto-start the live walkthrough smoothly when scrolled into view
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || hasAutoStarted) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setHasAutoStarted(true);
+          setIsSimPlaying(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
     );
-    if (found) {
-      setActiveLineId(found.id);
-    } else if (currentSeconds >= totalCallSeconds) {
-      setActiveLineId(config.dialogue[config.dialogue.length - 1].id);
-    }
-  }, [currentSeconds, config.dialogue, totalCallSeconds]);
 
-  // Main playback timer ticker
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasAutoStarted, project.title]);
+
+  // Simulation typing & turn progression engine
   useEffect(() => {
-    if (isPlaying) {
-      const stepMs = 100 / playbackSpeed;
-      timerRef.current = setInterval(() => {
-        setCurrentSeconds((prev) => {
-          const next = prev + 0.1;
-          if (next >= totalCallSeconds) {
-            setIsPlaying(false);
-            if (audioRef.current) {
-              audioRef.current.pause();
-            }
-            if ('speechSynthesis' in window) {
-              window.speechSynthesis.cancel();
-            }
-            return totalCallSeconds;
-          }
-          return next;
-        });
-      }, stepMs);
-    } else {
-      if (timerRef.current) clearInterval(timerRef.current);
+    if (mode !== 'simulation' || !isSimPlaying || isSimCompleted) return;
+
+    const lines = config.simulationLines;
+    const currentLine = lines[simStep];
+    if (!currentLine) {
+      setIsSimCompleted(true);
+      setIsSimPlaying(false);
+      return;
     }
+
+    const totalLen = currentLine.text.length;
+
+    // Agent lines stream in smoothly character-by-character; caller lines appear crisply with a natural reading pause
+    if (currentLine.speaker === 'AGENT' && typedChars < totalLen) {
+      const charTimer = window.setTimeout(() => {
+        setTypedChars((prev) => Math.min(totalLen, prev + 3));
+      }, 24);
+      return () => window.clearTimeout(charTimer);
+    }
+
+    // If caller line just appeared, reveal it immediately
+    if (currentLine.speaker === 'CALLER' && typedChars < totalLen) {
+      setTypedChars(totalLen);
+      return;
+    }
+
+    // Natural beat between turns before advancing
+    const isCheckingBeat = simStep === config.simulationThresholds.checkingAt;
+    const pauseMs = isCheckingBeat
+      ? 1850
+      : currentLine.speaker === 'CALLER'
+        ? 1350
+        : 1200;
+
+    const nextTimer = window.setTimeout(() => {
+      if (simStep < lines.length - 1) {
+        setSimStep((prev) => prev + 1);
+        setTypedChars(0);
+      } else {
+        setIsSimCompleted(true);
+        setIsSimPlaying(false);
+      }
+    }, pauseMs);
+
+    return () => window.clearTimeout(nextTimer);
+  }, [mode, isSimPlaying, isSimCompleted, simStep, typedChars, config]);
+
+  // Real audio event synchronization
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const handleTimeUpdate = () => setAudioCurrentTime(audio.currentTime);
+    const handleLoadedMetadata = () => {
+      if (audio.duration && !isNaN(audio.duration)) {
+        setAudioDuration(audio.duration);
+      }
+    };
+    const handleEnded = () => setIsAudioPlaying(false);
+
+    audio.addEventListener('timeupdate', handleTimeUpdate);
+    audio.addEventListener('loadedmetadata', handleLoadedMetadata);
+    audio.addEventListener('ended', handleEnded);
 
     return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
+      audio.removeEventListener('timeupdate', handleTimeUpdate);
+      audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
+      audio.removeEventListener('ended', handleEnded);
     };
-  }, [isPlaying, playbackSpeed, totalCallSeconds]);
+  }, [project.audioUrl]);
 
-  // Voice synthesis fallback to speak dialogue lines if no audio file is playing
-  const speakLine = (line: DialogueLine) => {
-    if (isMuted || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
+  // Compute active lines and progress depending on mode
+  const activeLines = useMemo(() => {
+    if (mode === 'audio' && config.hasFullSyncedAudio && config.fullAudioLines) {
+      return config.fullAudioLines;
+    }
+    return config.simulationLines;
+  }, [mode, config]);
 
-    const utterance = new SpeechSynthesisUtterance(line.text);
-    utterance.rate = 1.05 * playbackSpeed;
-    utterance.pitch = line.sender === 'agent' ? 1.1 : 0.95; // different vocal pitch for agent vs caller
-    window.speechSynthesis.speak(utterance);
-  };
-
-  // Toggle Play / Pause
-  const handleTogglePlay = () => {
-    if (isPlaying) {
-      setIsPlaying(false);
-      if (audioRef.current) audioRef.current.pause();
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    } else {
-      // If at end, loop to start
-      if (currentSeconds >= totalCallSeconds) {
-        setCurrentSeconds(0);
-      }
-      setIsPlaying(true);
-      
-      // Try playing audio file if available
-      if (audioRef.current && project.audioUrl) {
-        audioRef.current.play().catch(() => {
-          // If native audio file fails, use synthesized dialogue speech
-          const currentLine = config.dialogue.find(l => l.id === activeLineId) || config.dialogue[0];
-          speakLine(currentLine);
-        });
+  const activeAudioLineIndex = useMemo(() => {
+    if (mode !== 'audio' || !config.fullAudioLines) return 0;
+    let idx = 0;
+    for (let i = 0; i < config.fullAudioLines.length; i++) {
+      if (audioCurrentTime >= config.fullAudioLines[i].time) {
+        idx = i;
       } else {
-        const currentLine = config.dialogue.find(l => l.id === activeLineId) || config.dialogue[0];
-        speakLine(currentLine);
+        break;
       }
     }
-  };
+    return idx;
+  }, [mode, config.fullAudioLines, audioCurrentTime]);
 
-  // Jump directly to a specific dialogue bubble
-  const handleJumpToLine = (line: DialogueLine) => {
-    setCurrentSeconds(line.timestampSec);
-    setActiveLineId(line.id);
-    setIsPlaying(true);
-
-    if (audioRef.current && project.audioUrl) {
-      audioRef.current.currentTime = line.timestampSec % (audioRef.current.duration || totalCallSeconds);
-      audioRef.current.play().catch(() => speakLine(line));
-    } else {
-      speakLine(line);
+  const visibleLines = useMemo(() => {
+    if (mode === 'audio' && config.hasFullSyncedAudio && config.fullAudioLines) {
+      if (audioCurrentTime === 0 && !isAudioPlaying) {
+        return config.fullAudioLines.slice(0, 1);
+      }
+      return config.fullAudioLines.slice(0, activeAudioLineIndex + 1);
     }
-  };
+    return config.simulationLines.slice(0, simStep + 1);
+  }, [mode, config, audioCurrentTime, isAudioPlaying, activeAudioLineIndex, simStep]);
 
-  // Restart call
-  const handleRestart = () => {
-    setCurrentSeconds(0);
-    setActiveLineId(1);
-    setIsPlaying(true);
-    if (audioRef.current) {
+  // Smooth internal scroll of transcript pane ONLY (never scrolls window!)
+  useEffect(() => {
+    const el = transcriptScrollRef.current;
+    if (!el) return;
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: 'smooth'
+    });
+  }, [visibleLines.length, simStep, mode]);
+
+  // Determine live backend execution stage flags
+  const stageState = useMemo(() => {
+    if (mode === 'audio' && config.hasFullSyncedAudio && config.fullAudioThresholds) {
+      const t = audioCurrentTime;
+      const th = config.fullAudioThresholds;
+      const ended = audioDuration > 0 && t >= audioDuration - 1.5;
+      return {
+        showIntent: t >= th.intentAt,
+        isChecking: t >= th.checkingAt && t < th.slotsAt,
+        showSlots: t >= th.slotsAt,
+        slotSelected: t >= th.slotSelectedAt,
+        showConfirmed: t >= th.confirmedAt,
+        showActions: t >= th.actionsAt,
+        callEnded: ended
+      };
+    }
+
+    const s = simStep;
+    const th = config.simulationThresholds;
+    const lineComplete =
+      isSimCompleted ||
+      (config.simulationLines[s] && typedChars >= config.simulationLines[s].text.length * 0.45);
+
+    return {
+      showIntent: s >= th.intentAt,
+      isChecking: s >= th.checkingAt && s < th.slotsAt,
+      showSlots: s >= th.slotsAt,
+      slotSelected: s >= th.slotSelectedAt,
+      showConfirmed: s > th.confirmedAt || (s === th.confirmedAt && lineComplete),
+      showActions: s > th.actionsAt || (s === th.actionsAt && lineComplete),
+      callEnded: isSimCompleted
+    };
+  }, [mode, config, audioCurrentTime, audioDuration, simStep, typedChars, isSimCompleted]);
+
+  // Keep right activity pane scrolled gently to newest action card
+  useEffect(() => {
+    const el = rightScrollRef.current;
+    if (!el) return;
+    if (stageState.showConfirmed || stageState.showSlots) {
+      el.scrollTo({
+        top: el.scrollHeight,
+        behavior: 'smooth'
+      });
+    }
+  }, [stageState.showSlots, stageState.slotSelected, stageState.showConfirmed, stageState.showActions]);
+
+  // Progress bar percentage
+  const progressPercent = useMemo(() => {
+    if (mode === 'audio' && config.hasFullSyncedAudio) {
+      const total = audioDuration || config.fullAudioDuration || 1;
+      return Math.min(100, Math.max(0, (audioCurrentTime / total) * 100));
+    }
+    if (isSimCompleted) return 100;
+    const totalSteps = config.simulationLines.length;
+    const currentLine = config.simulationLines[simStep];
+    const intra = currentLine ? typedChars / Math.max(1, currentLine.text.length) : 0;
+    return Math.min(100, ((simStep + intra) / totalSteps) * 100);
+  }, [mode, config, audioCurrentTime, audioDuration, isSimCompleted, simStep, typedChars]);
+
+  // Controls
+  const handleReplay = useCallback(() => {
+    if (mode === 'audio' && config.hasFullSyncedAudio && audioRef.current) {
       audioRef.current.currentTime = 0;
       audioRef.current.play().catch(() => {});
+      setIsAudioPlaying(true);
+      setAudioCurrentTime(0);
+      return;
     }
-    speakLine(config.dialogue[0]);
-  };
+    setMode('simulation');
+    setSimStep(0);
+    setTypedChars(0);
+    setIsSimCompleted(false);
+    setIsSimPlaying(true);
+    setHasAutoStarted(true);
+  }, [mode, config.hasFullSyncedAudio]);
 
-  // Toggle Mute
-  const handleToggleMute = () => {
-    setIsMuted(!isMuted);
+  const handleTogglePlayPause = useCallback(() => {
+    if (mode === 'audio' && config.hasFullSyncedAudio && audioRef.current) {
+      if (isAudioPlaying) {
+        audioRef.current.pause();
+        setIsAudioPlaying(false);
+      } else {
+        audioRef.current.play().catch(() => {});
+        setIsAudioPlaying(true);
+      }
+      return;
+    }
+
+    if (isSimCompleted) {
+      handleReplay();
+    } else {
+      setIsSimPlaying((prev) => !prev);
+      setHasAutoStarted(true);
+    }
+  }, [mode, config.hasFullSyncedAudio, isAudioPlaying, isSimCompleted, handleReplay]);
+
+  const handleToggleRealAudio = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || !project.audioUrl) return;
+
+    if (config.hasFullSyncedAudio) {
+      if (mode === 'audio') {
+        audio.pause();
+        setIsAudioPlaying(false);
+        setMode('simulation');
+        setSimStep(0);
+        setTypedChars(0);
+        setIsSimCompleted(false);
+        setIsSimPlaying(true);
+      } else {
+        setIsSimPlaying(false);
+        setMode('audio');
+        audio.currentTime = 0;
+        audio.playbackRate = playbackRate;
+        audio.play().catch(() => {});
+        setIsAudioPlaying(true);
+      }
+    } else {
+      // Short voice sample plays alongside the walkthrough
+      if (isAudioPlaying) {
+        audio.pause();
+        setIsAudioPlaying(false);
+      } else {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+        setIsAudioPlaying(true);
+      }
+    }
+  }, [project.audioUrl, config.hasFullSyncedAudio, mode, playbackRate, isAudioPlaying]);
+
+  const handleSkipToEnd = useCallback(() => {
+    if (mode === 'audio' && config.hasFullSyncedAudio && audioRef.current) {
+      const target = Math.max(0, (audioDuration || config.fullAudioDuration || 10) - 2);
+      audioRef.current.currentTime = target;
+      setAudioCurrentTime(target);
+      return;
+    }
+    const lastIdx = config.simulationLines.length - 1;
+    setSimStep(lastIdx);
+    setTypedChars(config.simulationLines[lastIdx].text.length);
+    setIsSimCompleted(true);
+    setIsSimPlaying(false);
+  }, [mode, config, audioDuration]);
+
+  const handleSeekBar = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+
+      if (mode === 'audio' && config.hasFullSyncedAudio && audioRef.current) {
+        const total = audioDuration || config.fullAudioDuration || 1;
+        const nextTime = ratio * total;
+        audioRef.current.currentTime = nextTime;
+        setAudioCurrentTime(nextTime);
+        return;
+      }
+
+      const targetStep = Math.min(
+        config.simulationLines.length - 1,
+        Math.floor(ratio * config.simulationLines.length)
+      );
+      setSimStep(targetStep);
+      setTypedChars(config.simulationLines[targetStep].text.length);
+      setIsSimCompleted(targetStep === config.simulationLines.length - 1);
+    },
+    [mode, config, audioDuration]
+  );
+
+  const handleCycleSpeed = useCallback(() => {
+    const rates = [1, 1.25, 1.5];
+    const next = rates[(rates.indexOf(playbackRate) + 1) % rates.length];
+    setPlaybackRate(next);
     if (audioRef.current) {
-      audioRef.current.muted = !isMuted;
+      audioRef.current.playbackRate = next;
     }
-    if (!isMuted && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
-  };
+  }, [playbackRate]);
 
-  // Timeline scrubber click
-  const handleTimelineClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    const pct = Math.max(0, Math.min(1, clickX / rect.width));
-    const newTime = pct * totalCallSeconds;
-    setCurrentSeconds(newTime);
-    if (audioRef.current && !isNaN(audioRef.current.duration)) {
-      audioRef.current.currentTime = (newTime % audioRef.current.duration);
-    }
-  };
+  const handleToggleMute = useCallback(() => {
+    if (!audioRef.current) return;
+    audioRef.current.muted = !isMuted;
+    setIsMuted(!isMuted);
+  }, [isMuted]);
 
-  // Copy Full Transcript
-  const handleCopyTranscript = () => {
-    const fullText = config.dialogue
-      .map((d) => `[${d.time}] ${d.speakerLabel}:\n"${d.text}"`)
-      .join('\n\n');
-    navigator.clipboard.writeText(fullText);
+  const handleCopyTranscript = useCallback(() => {
+    const linesToCopy = config.fullAudioLines || config.simulationLines;
+    const text = linesToCopy
+      .map((l) => `[${formatTime(l.time)}] ${l.speaker === 'AGENT' ? config.agentName : config.callerRoleLabel}: ${l.text}`)
+      .join('\n');
+    navigator.clipboard?.writeText(text).catch(() => {});
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+    window.setTimeout(() => setCopied(false), 2000);
+  }, [config]);
 
-  // Format seconds to mm:ss
-  const formatTime = (secs: number) => {
-    const m = Math.floor(secs / 60);
-    const s = Math.floor(secs % 60);
-    return `${m}:${s < 10 ? '0' : ''}${s}`;
-  };
+  const isRunning = mode === 'audio' ? isAudioPlaying : isSimPlaying;
+  const callStatusLabel = stageState.callEnded
+    ? 'Call ended'
+    : isRunning
+      ? 'Call in progress'
+      : 'Call paused';
 
-  const progressPercent = (currentSeconds / totalCallSeconds) * 100;
-  const currentLine = config.dialogue.find((l) => l.id === activeLineId);
+  const callLogRows = useMemo(() => {
+    if (stageState.callEnded) {
+      return [config.completedCallLog, ...config.priorCallLogs];
+    }
+    return config.priorCallLogs;
+  }, [stageState.callEnded, config]);
 
   return (
-    <div className="bg-slate-950/90 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-2xl overflow-hidden relative">
-      {/* Hidden audio element for authentic recordings */}
+    <div ref={containerRef} className="w-full">
       {project.audioUrl && (
-        <audio
-          ref={audioRef}
-          src={project.audioUrl}
-          preload="metadata"
-          onEnded={() => {
-            // keep dialogue sync running
-          }}
-        />
+        <audio ref={audioRef} src={project.audioUrl} preload="metadata" className="hidden" />
       )}
 
-      {/* Background glowing gradient ambiance */}
-      <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-80 h-80 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
-
-      {/* TOP HEADER: Call Info & Telephony Metadata */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-800/80 relative z-10">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold font-mono uppercase tracking-wider">
-              <span className="relative flex h-2 w-2">
-                {isPlaying && (
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                )}
-                <span className={`relative inline-flex rounded-full h-2 w-2 ${isPlaying ? 'bg-emerald-400' : 'bg-emerald-500/60'}`}></span>
-              </span>
-              {isPlaying ? 'Call in Progress' : 'Verified Voice Call Recording'}
-            </span>
-
-            <span className="px-2 py-0.5 rounded bg-slate-800/80 text-slate-400 text-[11px] font-mono border border-slate-700/50">
-              {config.latency}
-            </span>
-
-            {config.languages.map(lang => (
-              <span key={lang} className="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 text-[11px] font-medium border border-indigo-500/20">
-                {lang}
-              </span>
-            ))}
-          </div>
-
-          <h4 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-            <PhoneCall size={18} className="text-emerald-400 shrink-0" />
-            <span>{config.callTitle}</span>
-          </h4>
-        </div>
-
-        {/* Copy Transcript & Provider Badge */}
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <span className="hidden md:inline-block text-xs font-mono text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
-            {config.telephonyProvider}
-          </span>
-
-          <button
-            onClick={handleCopyTranscript}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 hover:text-white border border-slate-700/60 transition-colors"
-            title="Copy entire call transcript"
-          >
-            {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
-            <span>{copied ? 'Copied' : 'Copy Script'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* AUDIO PLAYER CONSOLE: Controls, Waveform, Timeline */}
-      <div className="my-5 p-4 sm:p-5 rounded-2xl bg-[#030712] border border-slate-800/90 shadow-inner relative z-10">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          {/* Main Play / Pause Button */}
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <button
-              onClick={handleTogglePlay}
-              className={`relative shrink-0 w-12 h-12 rounded-xl flex items-center justify-center font-bold transition-all duration-200 cursor-pointer ${
-                isPlaying
-                  ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/30 scale-105'
-                  : 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-md shadow-emerald-500/20'
-              }`}
-              title={isPlaying ? "Pause Recording" : "Play Recording"}
-              aria-label={isPlaying ? "Pause Recording" : "Play Recording"}
-            >
-              {isPlaying ? (
-                <Pause size={20} className="fill-current" />
-              ) : (
-                <Play size={20} className="fill-current ml-0.5" />
-              )}
-            </button>
-
-            <div className="flex flex-col">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-white">
-                  {isPlaying ? 'Listening to Call...' : 'Click to Listen to Agent Call'}
-                </span>
-                {isPlaying && currentLine && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono font-medium animate-pulse">
-                    Speaking: {currentLine.sender === 'agent' ? 'AI Voice Agent' : 'Customer'}
-                  </span>
-                )}
-              </div>
-              <span className="text-xs text-slate-400">
-                Sub-second conversational interruption & real-time tool calling
-              </span>
-            </div>
-          </div>
-
-          {/* Timecode & Secondary Control Buttons */}
-          <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-            <div className="text-xs font-mono text-slate-300 bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-slate-800">
-              <span className="text-emerald-400 font-bold">{formatTime(currentSeconds)}</span>
-              <span className="text-slate-500 mx-1">/</span>
-              <span className="text-slate-400">{formatTime(totalCallSeconds)}</span>
-            </div>
-
-            {/* Speed Switcher */}
-            <div className="flex items-center bg-slate-900 rounded-lg p-0.5 border border-slate-800 text-xs font-mono">
-              {[1.0, 1.25, 1.5].map((speed) => (
-                <button
-                  key={speed}
-                  onClick={() => setPlaybackSpeed(speed)}
-                  className={`px-2 py-1 rounded transition-colors ${
-                    playbackSpeed === speed
-                      ? 'bg-emerald-500 text-slate-950 font-bold'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {speed}x
-                </button>
-              ))}
-            </div>
-
-            {/* Restart Button */}
-            <button
-              onClick={handleRestart}
-              className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 border border-transparent hover:border-slate-700 transition-colors"
-              title="Restart call from beginning"
-              aria-label="Restart call"
-            >
-              <RotateCcw size={15} />
-            </button>
-
-            {/* Mute Button */}
-            <button
-              onClick={handleToggleMute}
-              className={`p-2 rounded-lg border transition-colors ${
-                isMuted
-                  ? 'bg-red-500/20 text-red-400 border-red-500/30'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800 border-transparent hover:border-slate-700'
-              }`}
-              title={isMuted ? "Unmute Audio" : "Mute Audio"}
-              aria-label={isMuted ? "Unmute Audio" : "Mute Audio"}
-            >
-              {isMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-            </button>
-          </div>
-        </div>
-
-        {/* Interactive Scrubbable Waveform Bar */}
-        <div 
-          onClick={handleTimelineClick}
-          className="mt-4 h-9 bg-slate-950 rounded-xl border border-slate-800 relative overflow-hidden cursor-pointer group flex items-center px-2"
-          title="Click to jump to any point in the call"
-        >
-          {/* Progress fill overlay */}
-          <div 
-            className="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 pointer-events-none transition-all duration-75 border-r border-emerald-400"
-            style={{ width: `${progressPercent}%` }}
-          />
-
-          {/* 36 Dynamic Equalizer Wave Bars */}
-          <div className="w-full flex items-center justify-between gap-1 z-10 pointer-events-none h-6">
-            {Array.from({ length: 36 }).map((_, i) => {
-              const barPercent = (i / 36) * 100;
-              const isPast = barPercent <= progressPercent;
-              const baseHeight = [40, 65, 80, 50, 90, 70, 45, 85, 95, 60, 40, 75, 55, 90, 60, 85, 45, 95, 70, 50, 80, 65, 90, 40, 85, 60, 75, 90, 50, 80, 45, 70, 90, 60, 40, 70][i % 36];
-              const dynamicHeight = isPlaying
-                ? Math.max(20, baseHeight * (0.5 + 0.5 * Math.sin(currentSeconds * 6 + i)))
-                : baseHeight * 0.45;
-
-              return (
-                <div
-                  key={i}
-                  className="flex-1 rounded-full transition-all duration-100 min-w-[2px]"
-                  style={{
-                    height: `${dynamicHeight}%`,
-                    backgroundColor: isPast
-                      ? '#34d399' // emerald-400
-                      : isPlaying
-                        ? '#047857' // emerald-700
-                        : '#334155'  // slate-700
-                  }}
-                />
-              );
-            })}
-          </div>
-        </div>
-        <div className="flex justify-between items-center mt-1.5 text-[10px] text-slate-500 font-mono px-1">
-          <span>00:00 • Inbound Ring</span>
-          <span>Click on waveform or dialogue line to jump</span>
-          <span>{formatTime(totalCallSeconds)} • Call Completed</span>
-        </div>
-      </div>
-
-      {/* SYNCHRONIZED CALL TRANSCRIPT */}
-      <div className="relative z-10">
-        <div className="flex items-center justify-between mb-3 px-1">
-          <div className="flex items-center gap-2">
-            <MessageSquareQuote size={14} className="text-emerald-400" />
-            <h5 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono">
-              Live Synchronized Call Transcript
-            </h5>
-          </div>
-          <span className="text-[11px] text-slate-500">
-            Click any bubble to play from that moment
-          </span>
-        </div>
-
-        {/* Transcript Dialogue List */}
-        <div 
-          ref={transcriptContainerRef}
-          className="space-y-3 max-h-[380px] overflow-y-auto pr-1 custom-scrollbar"
-        >
-          {config.dialogue.map((line) => {
-            const isActive = line.id === activeLineId;
-            const isAgent = line.sender === 'agent';
-
-            return (
+      {/* Split-Screen Live Demo Container */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* LEFT PANEL: Live Call Transcript */}
+        <div className="lg:col-span-7 bg-[#090D16] border border-slate-800/90 rounded-2xl overflow-hidden flex flex-col h-[560px] sm:h-[600px] shadow-2xl">
+          {/* Header */}
+          <div className="px-5 py-4 flex items-center justify-between gap-3 bg-slate-950/60">
+            <div className="flex items-center gap-3 min-w-0">
               <div
-                key={line.id}
-                onClick={() => handleJumpToLine(line)}
-                className={`p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 cursor-pointer group ${
-                  isActive
-                    ? 'bg-emerald-950/30 border-emerald-500/80 shadow-md shadow-emerald-950/40 translate-x-1'
-                    : isAgent
-                      ? 'bg-slate-900/60 border-slate-800/80 hover:border-slate-700 hover:bg-slate-900'
-                      : 'bg-slate-900/40 border-slate-800/50 hover:border-slate-700 hover:bg-slate-900/70'
+                className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 border transition-colors ${
+                  stageState.callEnded
+                    ? 'bg-slate-900 border-slate-700 text-slate-400'
+                    : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                 }`}
               >
-                {/* Speaker Header */}
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <div className="flex items-center gap-2">
-                    <div className={`w-6 h-6 rounded-md flex items-center justify-center text-xs ${
-                      isAgent 
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' 
-                        : 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/40'
-                    }`}>
-                      {isAgent ? <Bot size={13} /> : <User size={13} />}
-                    </div>
-
-                    <span className={`text-xs font-bold ${
-                      isAgent ? 'text-emerald-400' : 'text-indigo-300'
-                    }`}>
-                      {line.speakerLabel}
-                    </span>
-
-                    {isActive && isPlaying && (
-                      <span className="flex items-center gap-1 text-[10px] font-mono px-2 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 animate-pulse">
-                        <Activity size={10} />
-                        Speaking now
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    {line.note && (
-                      <span className="hidden sm:inline-block text-[10px] font-mono text-slate-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
-                        {line.note}
-                      </span>
-                    )}
-
-                    <span className="text-[11px] font-mono text-slate-500">
-                      {line.time}
-                    </span>
-
-                    {/* Small Play Button */}
-                    <button
-                      className={`p-1 rounded-md transition-all ${
-                        isActive
-                          ? 'bg-emerald-500 text-slate-950'
-                          : 'bg-slate-800 text-slate-400 group-hover:text-white group-hover:bg-slate-700'
-                      }`}
-                      title="Play from this line"
-                      aria-label="Play from this line"
-                    >
-                      <Play size={10} className="fill-current ml-0.5" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Spoken Text */}
-                <p className={`text-xs sm:text-sm leading-relaxed ${
-                  isActive ? 'text-white font-medium' : 'text-slate-300'
-                }`}>
-                  "{line.text}"
-                </p>
+                <Phone size={15} />
               </div>
-            );
-          })}
-        </div>
-
-        {/* CALL OUTCOME PANEL */}
-        <div className="mt-4 p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-emerald-950/40 to-slate-900 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start sm:items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0">
-              <CheckCircle2 size={16} />
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-white tracking-tight truncate">
+                  {config.businessName}
+                </div>
+                <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
+                  {!stageState.callEnded && isRunning ? (
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                  ) : stageState.callEnded ? (
+                    <CheckCircle2 size={12} className="text-emerald-400 shrink-0" />
+                  ) : (
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
+                  )}
+                  <span>{callStatusLabel}</span>
+                  {mode === 'audio' && config.hasFullSyncedAudio && (
+                    <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                      · {formatTime(audioCurrentTime)} / {formatTime(audioDuration)}
+                    </span>
+                  )}
+                </div>
+              </div>
             </div>
-            <div>
-              <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider font-bold block">
-                Automated Call Execution Outcome
-              </span>
-              <p className="text-xs text-slate-200 font-medium">
-                {config.callOutcome.action} • <span className="text-slate-400">{config.callOutcome.details}</span>
-              </p>
+
+            {/* Header Actions */}
+            <div className="flex items-center gap-2 shrink-0">
+              {project.audioUrl && (
+                <button
+                  type="button"
+                  onClick={handleToggleRealAudio}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all border cursor-pointer ${
+                    (mode === 'audio' && config.hasFullSyncedAudio) || (!config.hasFullSyncedAudio && isAudioPlaying)
+                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                      : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white hover:border-slate-700'
+                  }`}
+                  title={
+                    config.hasFullSyncedAudio
+                      ? 'Switch between live walkthrough and full real call recording'
+                      : 'Play real voice audio sample'
+                  }
+                >
+                  {config.hasFullSyncedAudio ? (
+                    mode === 'audio' ? (
+                      <>
+                        <Sparkles size={13} />
+                        <span className="hidden sm:inline">Live Demo</span>
+                      </>
+                    ) : (
+                      <>
+                        <Headphones size={13} />
+                        <span className="hidden sm:inline">Real Call ({project.audioDuration || 'Audio'})</span>
+                        <span className="sm:hidden">Audio</span>
+                      </>
+                    )
+                  ) : isAudioPlaying ? (
+                    <>
+                      <Pause size={13} />
+                      <span className="hidden sm:inline">Stop Voice</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 size={13} />
+                      <span className="hidden sm:inline">Voice Sample</span>
+                    </>
+                  )}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleReplay}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors cursor-pointer"
+              >
+                <RotateCcw size={13} />
+                <span>Replay</span>
+              </button>
             </div>
           </div>
 
-          <span className="text-[11px] font-mono text-slate-400 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800 self-start sm:self-auto shrink-0">
-            {config.callOutcome.system}
-          </span>
+          {/* Slim Interactive Progress Bar */}
+          <div
+            onClick={handleSeekBar}
+            role="progressbar"
+            aria-valuenow={Math.round(progressPercent)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            title="Click to jump to any point in the call"
+            className="h-1 w-full bg-slate-900 cursor-pointer relative group"
+          >
+            <div
+              className="h-full bg-emerald-400 transition-all duration-200"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+
+          {/* Streaming Transcript Body */}
+          <div
+            ref={transcriptScrollRef}
+            className="flex-1 overflow-y-auto px-5 py-5 space-y-4 scroll-smooth"
+          >
+            <AnimatePresence initial={false}>
+              {visibleLines.map((line, idx) => {
+                const isAgent = line.speaker === 'AGENT';
+                const isLatest = idx === visibleLines.length - 1;
+                const displayText =
+                  mode === 'simulation' && isLatest && isAgent && !isSimCompleted
+                    ? line.text.slice(0, typedChars)
+                    : line.text;
+                const isStillTyping =
+                  mode === 'simulation' && isLatest && isAgent && isSimPlaying && typedChars < line.text.length;
+
+                return (
+                  <motion.div
+                    key={`${mode}-${line.id}`}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                    className={`flex flex-col ${isAgent ? 'items-start' : 'items-end'}`}
+                  >
+                    <div
+                      className={`flex items-center gap-2 mb-1.5 px-1 text-[10px] font-semibold tracking-wider uppercase ${
+                        isAgent ? 'text-slate-400' : 'text-slate-500'
+                      }`}
+                    >
+                      <span>{isAgent ? config.agentName : config.callerRoleLabel}</span>
+                      {mode === 'audio' && config.hasFullSyncedAudio && (
+                        <span className="font-mono text-[10px] text-slate-600 tabular-nums">
+                          {formatTime(line.time)}
+                        </span>
+                      )}
+                    </div>
+
+                    <div
+                      className={`max-w-[86%] sm:max-w-[82%] px-4 py-3 text-[13.5px] leading-relaxed ${
+                        isAgent
+                          ? 'bg-slate-900/95 border border-slate-800/90 text-slate-100 rounded-2xl rounded-tl-sm'
+                          : 'bg-slate-100 text-slate-950 font-medium rounded-2xl rounded-tr-sm shadow-sm'
+                      }`}
+                    >
+                      <span>{displayText}</span>
+                      {isStillTyping && (
+                        <span className="inline-block w-1.5 h-3.5 bg-emerald-400 ml-1 align-middle animate-pulse rounded-xs" />
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+
+            {/* Subtle end-of-call divider */}
+            {stageState.callEnded && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="pt-2 flex items-center justify-center gap-3 text-[11px] text-slate-500"
+              >
+                <span className="h-px flex-1 bg-slate-800/80" />
+                <span>Call completed · Outcome synced</span>
+                <span className="h-px flex-1 bg-slate-800/80" />
+              </motion.div>
+            )}
+          </div>
+
+          {/* Bottom Control Strip */}
+          <div className="px-5 py-3 border-t border-slate-800/90 bg-slate-950/70 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleTogglePlayPause}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 text-xs font-medium transition-colors cursor-pointer"
+              >
+                {isRunning ? <Pause size={13} /> : <Play size={13} />}
+                <span>{isRunning ? 'Pause' : stageState.callEnded ? 'Play Again' : 'Resume'}</span>
+              </button>
+
+              {!stageState.callEnded && (
+                <button
+                  type="button"
+                  onClick={handleSkipToEnd}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-900 text-xs transition-colors cursor-pointer"
+                  title="Jump directly to completed booking state"
+                >
+                  <SkipForward size={13} />
+                  <span className="hidden sm:inline">Skip to result</span>
+                </button>
+              )}
+
+              {mode === 'audio' && config.hasFullSyncedAudio && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleToggleMute}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 transition-colors cursor-pointer"
+                    aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
+                  >
+                    {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCycleSpeed}
+                    className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-300 hover:text-white tabular-nums cursor-pointer"
+                    title="Change playback speed"
+                  >
+                    {playbackRate}x
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="text-[11px] text-slate-500 font-mono tabular-nums hidden sm:inline">
+                Turn {Math.min(visibleLines.length, activeLines.length)} / {activeLines.length}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyTranscript}
+                className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors cursor-pointer"
+                title="Copy full transcript"
+              >
+                {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+                <span>{copied ? 'Copied' : 'Copy'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT PANEL: What Agent Is Doing + Live Call Log */}
+        <div className="lg:col-span-5 bg-[#090D16] border border-slate-800/90 rounded-2xl overflow-hidden flex flex-col h-[560px] sm:h-[600px] shadow-2xl">
+          {/* Top Execution Panel */}
+          <div ref={rightScrollRef} className="flex-1 overflow-y-auto p-5 flex flex-col">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <span className="text-[11px] font-semibold tracking-[0.12em] uppercase text-slate-400">
+                What {config.agentName} is doing
+              </span>
+              <span className="text-[11px] font-mono text-slate-500 truncate">
+                {config.stackLabel}
+              </span>
+            </div>
+
+            {/* Live Stage Content */}
+            <div className="space-y-3.5 flex-1">
+              {/* Stage 0: Initial Listening State */}
+              {!stageState.showIntent && (
+                <motion.div
+                  key="listening"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="flex items-center gap-3 py-3 text-sm text-slate-400"
+                >
+                  <div className="flex items-end gap-0.5 h-3.5">
+                    <span className="w-0.5 h-2 bg-emerald-400/80 rounded-full animate-pulse" />
+                    <span className="w-0.5 h-3.5 bg-emerald-400 rounded-full animate-pulse [animation-delay:150ms]" />
+                    <span className="w-0.5 h-2.5 bg-emerald-400/80 rounded-full animate-pulse [animation-delay:300ms]" />
+                  </div>
+                  <span>Listening to the {config.callerRoleLabel.toLowerCase()}...</span>
+                </motion.div>
+              )}
+
+              {/* Stage 1: Intent Detected */}
+              <AnimatePresence>
+                {stageState.showIntent && (
+                  <motion.div
+                    key="intent"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="space-y-1"
+                  >
+                    <div className="flex items-center gap-2 text-xs text-slate-400">
+                      <span>Intent:</span>
+                      <span className="font-semibold text-white">{config.intentLabel}</span>
+                    </div>
+                    <p className="text-xs text-slate-400">{config.extractedHint}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Stage 2: Checking Backend Tool / Calendar */}
+              <AnimatePresence>
+                {stageState.isChecking && (
+                  <motion.div
+                    key="checking"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="flex items-center gap-2.5 px-3.5 py-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-300"
+                  >
+                    <Loader2 size={14} className="text-emerald-400 animate-spin shrink-0" />
+                    <span>{config.checkingLabel}</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Stage 3: Live Availability / Slot Selection Card */}
+              <AnimatePresence>
+                {stageState.showSlots && !stageState.showConfirmed && (
+                  <motion.div
+                    key="slots"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.3 }}
+                    className="rounded-xl bg-slate-900/85 border border-slate-800 p-4 space-y-3"
+                  >
+                    <div className="flex items-center gap-2 text-xs font-medium text-slate-300">
+                      <Calendar size={13} className="text-emerald-400 shrink-0" />
+                      <span>{config.slotsTitle}</span>
+                    </div>
+
+                    <div className="space-y-2">
+                      {config.slots.map((slot) => {
+                        const isSelected = stageState.slotSelected && slot.id === config.selectedSlotId;
+                        const isUnavailable = slot.status === 'unavailable';
+
+                        return (
+                          <div
+                            key={slot.id}
+                            className={`flex items-center justify-between px-3 py-2.5 rounded-lg border text-xs transition-all duration-300 ${
+                              isSelected
+                                ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-100'
+                                : isUnavailable
+                                  ? 'bg-slate-950/60 border-slate-800/60 text-slate-500'
+                                  : 'bg-slate-950/80 border-slate-800 text-slate-200'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <Clock
+                                size={12}
+                                className={
+                                  isSelected
+                                    ? 'text-emerald-400 shrink-0'
+                                    : isUnavailable
+                                      ? 'text-slate-600 shrink-0'
+                                      : 'text-slate-400 shrink-0'
+                                }
+                              />
+                              <span
+                                className={`font-medium tabular-nums ${
+                                  isUnavailable ? 'line-through' : ''
+                                }`}
+                              >
+                                {slot.label}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {isSelected ? (
+                                <>
+                                  <span className="text-[11px] font-semibold text-emerald-300">Selected</span>
+                                  <CheckCircle2 size={14} className="text-emerald-400" />
+                                </>
+                              ) : (
+                                <span
+                                  className={`text-[11px] ${
+                                    isUnavailable ? 'text-slate-600' : 'text-slate-400'
+                                  }`}
+                                >
+                                  {slot.sublabel}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Stage 4: Structured Confirmation Card */}
+              <AnimatePresence>
+                {stageState.showConfirmed && (
+                  <motion.div
+                    key="confirmed"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    className="rounded-xl bg-slate-900/90 border border-emerald-500/30 p-4 space-y-3"
+                  >
+                    <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                      <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+                      <span>{config.confirmationTitle}</span>
+                    </div>
+
+                    <div className="divide-y divide-slate-800/80 text-xs">
+                      {config.confirmationFields.map((field) => (
+                        <div
+                          key={field.label}
+                          className="py-2 first:pt-0 last:pb-0 flex items-baseline justify-between gap-4"
+                        >
+                          <span className="text-slate-400 shrink-0">{field.label}</span>
+                          <span className="text-slate-100 font-medium text-right tabular-nums">
+                            {field.value}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Stage 5: Automated Follow-Up Actions */}
+              <AnimatePresence>
+                {stageState.showActions && (
+                  <motion.div
+                    key="actions"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="space-y-2 pt-1"
+                  >
+                    {config.followUpActions.map((action, index) => (
+                      <motion.div
+                        key={action.id}
+                        initial={{ opacity: 0, x: -6 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.28, delay: index * 0.14 }}
+                        className="flex items-center gap-2 text-xs text-slate-300"
+                      >
+                        <Check size={14} className="text-emerald-400 shrink-0" />
+                        <span>{action.label}</span>
+                      </motion.div>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* Bottom Section: Live Call Log */}
+          <div className="border-t border-slate-800/90 bg-slate-950/75 p-5 shrink-0">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-[11px] font-semibold tracking-[0.12em] uppercase text-slate-400">
+                Call log
+              </span>
+              <span className="text-[11px] text-slate-500 tabular-nums">
+                {stageState.callEnded ? 'Updated live' : 'Recent calls'}
+              </span>
+            </div>
+
+            <div className="divide-y divide-slate-800/70">
+              <AnimatePresence initial={false}>
+                {callLogRows.map((entry) => (
+                  <motion.div
+                    key={entry.id}
+                    layout
+                    initial={entry.isCurrent ? { opacity: 0, y: -10 } : false}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    className={`py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3 ${
+                      entry.isCurrent ? 'text-white' : 'text-slate-300'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        {entry.isCurrent && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                        )}
+                        <span className="text-xs font-semibold truncate">{entry.caller}</span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 truncate mt-0.5">{entry.detail}</p>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <span
+                        className={`text-[11px] font-semibold block ${
+                          entry.isCurrent ? 'text-emerald-400' : 'text-slate-400'
+                        }`}
+                      >
+                        {entry.status}
+                      </span>
+                      <span className="text-[10px] text-slate-500 tabular-nums">{entry.timeLabel}</span>
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
       </div>
     </div>

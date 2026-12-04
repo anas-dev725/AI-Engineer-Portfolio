@@ -66,6 +66,15 @@ export const projects: Project[] = [
     audioSampleTitle: "Inbound HVAC & Plumbing Triage (Austin, TX)"
   },
   {
+    title: "Keystone AI",
+    description: "AI-powered real estate brokerage CRM, client call desk, and property portfolio platform uniting buyer management, live call intelligence, automated property matching, and viewing scheduling in one workspace.",
+    tags: ["React 18", "TypeScript", "Vite", "Tailwind CSS", "shadcn/ui", "TanStack Query", "Recharts", "Supabase", "Twilio Voice SDK"],
+    icon: "home",
+    link: "https://keystone-ai-beta.vercel.app/",
+    category: "SaaS Products",
+    previewImage: "/assets/keystone ai preview.png"
+  },
+  {
     title: "AI Booking Voice Receptionist for Restaurants",
     description: "Automates 24/7 dining reservations and guests queries in Danish and English with real-time restaurant table booking integrations.",
     tags: ["Retell AI", "Deepgram Nova-2", "n8n", "Airtable", "Google Calendar", "Gmail"],
@@ -94,14 +103,6 @@ export const projects: Project[] = [
     icon: "workflow",
     link: "#",
     category: "AI Agents & Automation"
-  },
-  {
-    title: "Propel AI",
-    description: "A comprehensive AI CRM and sales copilot for Dubai real estate agents, featuring lead management and conversation intelligence.",
-    tags: ["Supabase", "Twilio Voice SDK", "Deepgram Nova-2", "Lovable AI Gateway", "Firecrawl"],
-    icon: "home",
-    link: "https://propel-ai-platform.lovable.app/",
-    category: "SaaS Products"
   },
 
   // 3. Established Voice AI & Industry Agents
@@ -316,6 +317,13 @@ const STAGE_FLOWS: Record<string, FlowStage[]> = {
     { phase: "Beehiiv Sync", log: "BEEHIIV: Syncing draft content to main subscribers newsletter...", visualType: "newsletter", visualData: { template: "Weekly Automation Digest" } },
     { phase: "Autopilot Done", log: "SYSTEM: Automation complete. All networks synced successfully.", visualType: "success", visualData: { title: "Newsletter Published", details: "Beehiiv Draft & Buffer Queue updated" } }
   ],
+  "Keystone AI": [
+    { phase: "Call Desk", log: "TWILIO_VOICE: Outbound buyer call launched with pre-call budget, target area, and pipeline stage context...", visualType: "voice-wave", visualData: { text: "Buyer: Looking for a 3BR waterfront home around $1.8M with early handover...", side: "client" } },
+    { phase: "Buyer Dossier", log: "KEYSTONE_AI: Extracting budget range, timeline urgency, sentiment score, and handover objection...", visualType: "scraper", visualData: { target: "AI Buyer Dossier", profile: "Urgent · $1.8M · Handover Risk Flagged" } },
+    { phase: "Property Match", log: "MATCH_ENGINE: Ranking active portfolio listings with fit percentage and objection breakdown...", visualType: "property-match", visualData: { title: "Marina Crest 3BR Residence", price: "$1.75M · 96% Fit" } },
+    { phase: "Tour Calendar", log: "VIEWING_SYNC: Scheduling property tour directly from matched listing & toggling confirmed status...", visualType: "calendar", visualData: { status: "locked", slot: "Tomorrow 3:00 PM" } },
+    { phase: "Deal Synced", log: "SUPABASE: Buyer pipeline advanced to Qualified and listing shared via WhatsApp & email.", visualType: "success", visualData: { title: "Viewing Confirmed", details: "Pipeline & Portfolio Updated" } }
+  ],
   "Propel AI": [
     { phase: "Audio Sync", log: "TWILIO: Streaming phone conversation transcription...", visualType: "voice-wave", visualData: { text: "Prospect: Looking for a luxury villa in Marina...", side: "client" } },
     { phase: "Firecrawl Scrape", log: "FIRECRAWL: Scraping LinkedIn profile & business size...", visualType: "scraper", visualData: { target: "LinkedIn", profile: "Tech Founder / 10+ employees" } },
@@ -435,6 +443,15 @@ export const ProjectPreview: React.FC<{ project: Project }> = ({ project }) => {
   const [stage, setStage] = useState(0);
   const [imgFailed, setImgFailed] = useState(false);
 
+  // Automated phase transition timer (4000ms per stage)
+  useEffect(() => {
+    if (project.previewImage && !imgFailed) return;
+    const timer = setInterval(() => {
+      setStage((prev) => (prev + 1) % 5);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [project.previewImage, imgFailed]);
+
   // If the project provides a custom preview image and hasn't failed, render it directly
   if (project.previewImage && !imgFailed) {
     return (
@@ -455,14 +472,6 @@ export const ProjectPreview: React.FC<{ project: Project }> = ({ project }) => {
       </div>
     );
   }
-
-  // Automated phase transition timer (4000ms per stage)
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setStage((prev) => (prev + 1) % 5);
-    }, 4000);
-    return () => clearInterval(timer);
-  }, []);
 
   const title = project.title;
   const category = project.category;

@@ -248,6 +248,51 @@ function getLogoMatch(rawName: string): LogoMatch {
   }
 
   // Languages & Web Frameworks
+  if (n.includes('react router')) {
+    return {
+      src: 'https://cdn.simpleicons.org/reactrouter/CA4245',
+      tintBg: 'bg-rose-50 dark:bg-rose-500/10 border-rose-200/70 dark:border-rose-500/20'
+    };
+  }
+  if (n.includes('tanstack') || n.includes('react query')) {
+    return {
+      src: 'https://cdn.simpleicons.org/reactquery/FF4154',
+      tintBg: 'bg-rose-50 dark:bg-rose-500/10 border-rose-200/70 dark:border-rose-500/20'
+    };
+  }
+  if (n.includes('shadcn')) {
+    return {
+      src: 'https://cdn.simpleicons.org/shadcnui/0F172A',
+      darkSrc: 'https://cdn.simpleicons.org/shadcnui/F8FAFC',
+      tintBg: 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700'
+    };
+  }
+  if (n.includes('radix')) {
+    return {
+      src: 'https://cdn.simpleicons.org/radixui/161618',
+      darkSrc: 'https://cdn.simpleicons.org/radixui/F8FAFC',
+      tintBg: 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700'
+    };
+  }
+  if (n.includes('framer')) {
+    return {
+      src: 'https://cdn.simpleicons.org/framer/0055FF',
+      darkSrc: 'https://cdn.simpleicons.org/framer/60A5FA',
+      tintBg: 'bg-blue-50 dark:bg-blue-500/10 border-blue-200/70 dark:border-blue-500/20'
+    };
+  }
+  if (n.includes('lucide')) {
+    return {
+      src: 'https://cdn.simpleicons.org/lucide/F56565',
+      tintBg: 'bg-red-50 dark:bg-red-500/10 border-red-200/70 dark:border-red-500/20'
+    };
+  }
+  if (n.includes('postgres')) {
+    return {
+      src: 'https://cdn.simpleicons.org/postgresql/4169E1',
+      tintBg: 'bg-blue-50 dark:bg-blue-500/10 border-blue-200/70 dark:border-blue-500/20'
+    };
+  }
   if (n.includes('typescript')) {
     return {
       src: 'https://cdn.simpleicons.org/typescript/3178C6',

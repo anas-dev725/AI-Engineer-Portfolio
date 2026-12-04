@@ -751,6 +751,155 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
     };
   }
 
+  if (title === "Keystone AI") {
+    return {
+      ...defaultDetails,
+      hook: "AI-powered real estate brokerage CRM, client call desk, and property portfolio platform uniting buyer intelligence, automated matching, and viewing scheduling in one workspace.",
+      purposeSummary: "Real estate advisors often lose hours each week switching between spreadsheets, call notes, messaging apps, and property portals, causing buyer preferences, budgets, and deal objections to slip through the cracks. Keystone AI bridges the gap between client conversations and property inventory by capturing buyer requirements, budgets, and objections directly from calls, prioritizing which buyers need urgent follow-up based on timeline and call sentiment, and matching buyer briefs to active properties while turning phone calls into scheduled viewings.",
+      keyHighlights: [
+        "Brokerage Overview & Priority Follow-Ups: Real-time pipeline metrics covering active buyers, client calls, closing rate, and deal volume alongside an urgency-ranked follow-up queue with one-click call shortcuts.",
+        "Buyer Pipeline & CRM Management: Searchable buyer directory with stage filtering (New, Contacted, Qualified, Negotiating, Closed), live stage updates, buyer creation and removal, and active demand totals.",
+        "Integrated Client Call Desk: In-app outbound and inbound calling with pre-call buyer context, live transcription, mute and recording controls, sentiment tracking, and speaker-formatted transcript review.",
+        "AI Buyer Intelligence & Property Matching: Automated buyer dossiers, fit explanations with match percentages, risk flags, and recurring objection tracking across service charges, transfer fees, and handover timelines.",
+        "Property Portfolio & Multi-Channel Sharing: Searchable, sortable inventory with status, property type, bedroom, and price-per-sqft metrics plus direct listing sharing via WhatsApp, SMS, or email.",
+        "Appointments & Viewings Calendar: Interactive monthly tour scheduler with confirmed and pending status toggling, direct booking from any listing, and today and urgent reminders."
+      ],
+      problem: "Real estate advisors lose hours every week bouncing between disconnected spreadsheets, scattered call notes, messaging threads, and external property portals. As a result, critical buyer preferences, budget shifts, and recurring deal objections like service charges or handover timelines slip through the cracks before a viewing is ever booked.",
+      solution: "Built Keystone AI as a unified brokerage workspace combining a searchable CRM pipeline, an integrated client call desk, AI conversation intelligence, automated property matching, and an interactive viewings calendar. Every buyer call enriches the buyer dossier in real time, surfaces match-scored properties with risk explanations, and converts conversations directly into scheduled tours.",
+      features: [
+        {
+          title: "Brokerage Overview & Priority Follow-Ups",
+          desc: "Real-time pipeline metrics for active buyers, client calls, closing rate, and deal volume, paired with an urgency-ranked follow-up queue, one-click call shortcuts, pipeline distribution charts, and featured listings.",
+          iconName: "TrendingUp"
+        },
+        {
+          title: "Buyer Pipeline & CRM Management",
+          desc: "Searchable buyer directory with stage filtering across New, Contacted, Qualified, Negotiating, and Closed, searching across name, target area, email, and phone with live stage updates and active demand totals.",
+          iconName: "Filter"
+        },
+        {
+          title: "Integrated Client Call Desk",
+          desc: "In-app outbound and inbound calling with pre-call buyer context showing target area, budget, and stage, plus live call transcription, mute and recording controls, sentiment tracking, and speaker-formatted transcripts.",
+          iconName: "Phone"
+        },
+        {
+          title: "AI Buyer Intelligence & Property Matching",
+          desc: "Buyer dossiers summarizing budget range, timeline urgency, must-have features, and call takeaways, paired with match percentages, fit explanations, and objection tracking for service charges, transfer fees, or handovers.",
+          iconName: "Bot"
+        },
+        {
+          title: "Property Portfolio & Multi-Channel Sharing",
+          desc: "Searchable and sortable inventory with Active, Pending, and Sold status filters, property type and bedroom filtering, price-per-sqft metrics, listing creation, and instant sharing via WhatsApp, SMS, or email.",
+          iconName: "Home"
+        },
+        {
+          title: "Appointments & Viewings Calendar",
+          desc: "Interactive monthly calendar for managing scheduled property tours with confirmed and pending status toggling, booking directly from any portfolio listing, and today and urgent reminder views.",
+          iconName: "Calendar"
+        }
+      ],
+      howItWorksSteps: [
+        {
+          step: "01",
+          title: "Call With Full Buyer Context",
+          desc: "Launch outbound or answer inbound client calls inside the Call Desk with instant visibility into target area, budget, and stage while live transcription and sentiment tracking capture every detail."
+        },
+        {
+          step: "02",
+          title: "Generate Dossiers & Match Properties",
+          desc: "Keystone AI distills buyer budgets, timeline urgency, must-haves, and deal objections into structured dossiers, automatically scoring active listings with fit percentages and risk flags."
+        },
+        {
+          step: "03",
+          title: "Share Listings & Book Viewings",
+          desc: "Send matched properties directly via WhatsApp, SMS, or email and schedule confirmed property tours straight onto the interactive monthly viewings calendar."
+        }
+      ],
+      metrics: [
+        { label: "6-in-1", value: "Unified Workspace", desc: "CRM, call desk, AI dossiers, matching, portfolio, and calendar" },
+        { label: "AI Fit %", value: "Smart Matching", desc: "Automated property scoring with objection and risk explanations" },
+        { label: "1-Click", value: "Call to Tour", desc: "Direct calling, multi-channel sharing, and instant tour booking" }
+      ],
+      comparisons: [
+        {
+          metric: "Advisor Daily Workflow",
+          before: "Jumping across spreadsheets, sticky notes, WhatsApp chats, and separate property portals",
+          after: "Single unified workspace connecting buyers, calls, inventory, and tour schedules",
+          impact: "Zero context switching across deals"
+        },
+        {
+          metric: "Follow-Up Prioritization",
+          before: "Guessing which leads to call back first while hot buyers go cold",
+          after: "Urgency-ranked follow-up queue driven by timeline, budget, and call sentiment",
+          impact: "Faster response on high-intent buyers"
+        },
+        {
+          metric: "Property Matching & Objections",
+          before: "Manually filtering listings and forgetting prior concerns about fees or handovers",
+          after: "Automated match percentages, fit rationales, and surfaced objection risk flags",
+          impact: "Higher-relevance property shortlists"
+        },
+        {
+          metric: "Viewing Scheduling & Sharing",
+          before: "Copy-pasting property details manually and tracking tours in disconnected calendars",
+          after: "Direct WhatsApp, SMS, and email sharing plus 1-click booking on the monthly calendar",
+          impact: "Seamless call-to-viewing conversion"
+        }
+      ],
+      logs: [
+        "CALL_DESK: [OUTBOUND] Connected to buyer dossier #412 (Target: Marina District, Budget: $1.6M-$1.9M, Stage: Qualified).",
+        "TRANSCRIPT: [LIVE] Captured buyer preference: 3BR waterfront layout, flexible handover; sentiment: Positive (0.89).",
+        "OBJECTION_RADAR: [FLAG] Logged concern around annual service charges and transfer fees for advisor prep.",
+        "MATCH_ENGINE: [SCORED] Matched 3 active listings -> Top fit: Marina Crest Residence ($1.75M, 96% Match).",
+        "PORTFOLIO_SHARE: [SENT] Dispatched matched listing brochure to buyer via WhatsApp and email.",
+        "CALENDAR_SYNC: [CONFIRMED] Property viewing booked for Thursday 3:00 PM; pipeline updated to Negotiating."
+      ],
+      techStackDetailed: [
+        {
+          name: "React 18",
+          category: "Frontend Architecture",
+          description: "Component-driven workspace delivering instant switching across Brokerage Overview, Buyer CRM, Call Desk, Portfolio, and Viewings Calendar."
+        },
+        {
+          name: "TypeScript & Vite",
+          category: "Type Safety & Build Tooling",
+          description: "End-to-end typed buyer dossiers, property records, and call analytics bundled with Vite for fast startup and snappy interactions."
+        },
+        {
+          name: "React Router & TanStack Query",
+          category: "Routing & Server State",
+          description: "Seamless multi-view workspace routing paired with TanStack Query caching for synchronized pipeline updates and filter queries."
+        },
+        {
+          name: "Tailwind CSS",
+          category: "Styling System",
+          description: "Responsive utility-first design system powering clean brokerage tables, call desk panels, and status badges."
+        },
+        {
+          name: "shadcn/ui & Radix UI",
+          category: "Accessible UI Primitives",
+          description: "Composable dialogs, dropdown filters, drawers, and interactive controls backed by accessible Radix primitives and Lucide Icons."
+        },
+        {
+          name: "Recharts & Framer Motion",
+          category: "Data Visualization & Motion",
+          description: "Interactive pipeline stage distribution charts and smooth interface transitions across buyer cards, calendars, and modals."
+        },
+        {
+          name: "Supabase (PostgreSQL, Edge Functions, Auth)",
+          category: "Backend & Data Layer",
+          description: "Production-ready relational database, edge functions, and authentication architecture for buyer records, inventory, and call logs."
+        },
+        {
+          name: "Twilio Voice SDK",
+          category: "Integrated Client Call Desk",
+          description: "Production-ready browser telephony layer enabling in-app outbound and inbound client calling with recording and mute controls."
+        }
+      ],
+      screenshots: ["/assets/keystone ai preview.png"]
+    };
+  }
+
   if (title === "Hisaab AI") {
     return {
       ...defaultDetails,
@@ -1931,9 +2080,11 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
                       ? "n8n Multimodal Workflow & Incident Alerting Architecture"
                       : project.title === "Inbound Dispatch Voice Agent"
                         ? "Inbound Dispatch & Transit Routing Architecture"
-                        : project.title === "AI Booking Voice Receptionist for Restaurants"
-                          ? "Voice Pipeline & Reservation Workflow Gallery"
-                          : "Application Interface & Production Architecture"}
+                        : project.title === "Keystone AI"
+                          ? "Keystone AI Brokerage Workspace & CRM Interface"
+                          : project.title === "AI Booking Voice Receptionist for Restaurants"
+                            ? "Voice Pipeline & Reservation Workflow Gallery"
+                            : "Application Interface & Production Architecture"}
                 </h3>
               </div>
 

@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { projects, slugify } from './Projects';
 import { Project } from '../types';
 import { VoiceCallTranscriptPlayer } from './VoiceCallTranscriptPlayer';
+import { TechStackLogo } from './TechStackLogo';
 import { 
   ArrowLeft,
   ExternalLink, 
@@ -43,7 +44,13 @@ import {
   Monitor,
   HeartHandshake,
   ShieldAlert,
-  Sparkles
+  Sparkles,
+  MessageSquare,
+  ShieldCheck,
+  BellRing,
+  Filter,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 // Map icon string names to Lucide icons
@@ -67,7 +74,11 @@ const ICON_MAP: Record<string, React.ComponentType<any>> = {
   Settings,
   Terminal,
   Monitor,
-  HeartHandshake
+  HeartHandshake,
+  MessageSquare,
+  ShieldCheck,
+  BellRing,
+  Filter
 };
 
 interface FeatureItem {
@@ -178,6 +189,140 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
     screenshots: []
   };
 
+  if (title === "Multimodal AI WhatsApp Support Agent") {
+    return {
+      ...defaultDetails,
+      hook: "Production-ready bilingual WhatsApp support agent and automated ticket analytics pipeline for a high-volume subscription streaming platform, handling text, voice notes, and screenshots in English and Roman Urdu.",
+      purposeSummary: "I built a production-ready WhatsApp support agent and automated ticket analytics pipeline for a high-volume subscription streaming platform. Instead of forcing customers through rigid menu trees, the bot chats naturally in English and Roman Urdu across text, voice notes, and screenshots, resolving everyday questions from a live knowledge base while quietly organizing every interaction into clean, structured support data behind the scenes.\n\nBeyond customer replies, the architecture acts as a real-time operational intelligence layer. Every message and 24-hour customer thread is stitched, deduplicated, normalized against a 14-category, 100+ issue-type taxonomy, and protected by a dedicated secondary n8n Error Trigger workflow so support leads get clear analytics and zero silent production failures.",
+      keyHighlights: [
+        "Multimodal & Bilingual Support: Understands text, transcribes voice notes, and inspects screenshots (payment receipts & app errors) in natural English and Roman Urdu.",
+        "Resilient Reply Engine: Primary-to-fallback LLM routing, webhook deduplication, and JavaScript formatting keep WhatsApp replies reliable and native.",
+        "Dual-Layer Airtable Architecture: Separates raw message Logs from 24-hour Conversations threads to maintain clean multi-turn memory.",
+        "Deterministic Root-Cause Taxonomy: Normalizes full threads across 14 categories and 100+ issue types, anchoring on real billing or playback issues instead of greetings.",
+        "Actionable Airtable Reporting: Filtered views and interfaces let support leads spot recurring billing, account, or streaming bottlenecks in seconds.",
+        "Automated Incident Alerting: Secondary n8n Error Trigger logs failed nodes, stack traces, PKT timestamps, and execution links to Airtable with instant email alerts."
+      ],
+      problem: "High-volume streaming support teams face an overwhelming mix of text messages, voice notes, and payment or error screenshots in both English and Roman Urdu. Rigid button-menu chatbots frustrate users, while manual support logs fail to connect multi-turn follow-ups or surface true root-cause trends, leaving recurring billing and playback issues buried in unstructured chat histories.",
+      solution: "Engineered a self-hosted n8n and Meta WhatsApp Cloud API pipeline powered by Google Gemini multimodal processing, custom JavaScript normalization nodes, and a dual-layer Airtable backend. The agent resolves customer queries naturally with resilient primary-to-fallback LLM routing, classifies entire 24-hour threads into a strict 14-category taxonomy for operational reporting, and guards uptime with an automated error-monitoring and email-alerting workflow.",
+      features: [
+        {
+          title: "Multimodal & Bilingual Conversations",
+          desc: "Handles text messages, transcribes voice notes, and reads user-uploaded screenshots (like payment receipts or app error screens) using Google Gemini, replying in natural English or Roman Urdu that matches the customer's tone.",
+          iconName: "MessageSquare"
+        },
+        {
+          title: "Resilient Reply Engine & Guardrails",
+          desc: "Uses primary-to-fallback LLM routing so replies don't drop during API hiccups, deduplicates incoming webhooks to prevent double-messages, and runs JavaScript cleanup so responses look clean and native on WhatsApp.",
+          iconName: "ShieldCheck"
+        },
+        {
+          title: "Dual-Layer Airtable Tracking",
+          desc: "Separates individual message logs (Logs) from 24-hour customer sessions (Conversations), stitching multi-turn history together so the AI keeps full context across follow-ups.",
+          iconName: "Database"
+        },
+        {
+          title: "Smart Root-Cause Classification",
+          desc: "Evaluates full conversation threads against a 14-category, 100+ issue-type taxonomy using deterministic JavaScript normalization, anchoring each session on the real underlying billing, playback, or account issue instead of greetings or 'kab tak?' follow-ups.",
+          iconName: "Layers"
+        },
+        {
+          title: "Operational Reporting & Filtered Views",
+          desc: "Organizes categorized conversation threads and message logs into structured Airtable views and interfaces, allowing support leads to filter tickets by category, issue type, and date range to spot recurring billing or playback bottlenecks at a glance.",
+          iconName: "Filter"
+        },
+        {
+          title: "Automated Error Monitoring & Incident Alerting",
+          desc: "Built a dedicated secondary n8n Error Trigger workflow paired with Airtable Automations so no production failure goes unnoticed. Whenever any node stops execution in the main workflow, it automatically captures the failed node name, exact stack trace, PKT timestamp, and direct n8n execution link into an Errors table and triggers an instant email alert.",
+          iconName: "BellRing"
+        }
+      ],
+      howItWorksSteps: [
+        {
+          step: "01",
+          title: "Multimodal Webhook Ingestion",
+          desc: "Meta WhatsApp Cloud API webhooks trigger self-hosted n8n, deduplicate payloads, download voice notes or screenshots, and process media through Google Gemini (Audio Transcription & Vision)."
+        },
+        {
+          step: "02",
+          title: "Context Stitching & Resilient Reply",
+          desc: "Dual-layer Airtable queries stitch 24-hour session history so primary-to-fallback LLM routing crafts accurate English or Roman Urdu replies, formatted natively for WhatsApp via JavaScript code nodes."
+        },
+        {
+          step: "03",
+          title: "Taxonomy Classification & Error Guard",
+          desc: "Full threads are normalized across 14 categories and 100+ issue types for Airtable reporting views, while a secondary n8n Error Trigger logs stack traces, PKT timestamps, and fires instant email alerts on any failure."
+        }
+      ],
+      metrics: [
+        { label: "14 / 100+", value: "Issue Taxonomy", desc: "Deterministic categories & root-cause issue types" },
+        { label: "3 Modes", value: "Multimodal AI", desc: "Text, voice notes, and receipt/error screenshots" },
+        { label: "24/7", value: "Alert Guardrails", desc: "Dedicated n8n Error Trigger + Airtable email alerts" }
+      ],
+      comparisons: [
+        {
+          metric: "Customer Support Experience",
+          before: "Rigid button menus forcing users to re-explain issues; unable to read voice notes or payment screenshots",
+          after: "Natural English & Roman Urdu chat handling text, voice notes, and screenshots directly on WhatsApp",
+          impact: "Frictionless multimodal triage"
+        },
+        {
+          metric: "Ticket Analytics & Root Cause",
+          before: "Unstructured chats tagged inaccurately on surface greetings or follow-ups like 'kab tak?'",
+          after: "Thread-level classification normalized across 14 categories and 100+ deterministic issue types",
+          impact: "Accurate root-cause reporting"
+        },
+        {
+          metric: "Reliability & Message Quality",
+          before: "Dropped replies during LLM spikes, duplicate webhook triggers, and broken markdown formatting",
+          after: "Primary-to-fallback LLM routing, strict webhook deduplication, and native WhatsApp JS cleanup",
+          impact: "Zero dropped or duplicate replies"
+        },
+        {
+          metric: "Production Incident Visibility",
+          before: "Silent workflow errors noticed only after customers complained about missing replies",
+          after: "Secondary Error Trigger logs failed node, stack trace, PKT timestamp & link + triggers email alert",
+          impact: "Instant debugging & alerting"
+        }
+      ],
+      logs: [
+        "WHATSAPP_WEBHOOK: Inbound media payload verified & deduplicated (wamid.HBgM...).",
+        "GEMINI_MULTIMODAL: Voice note transcribed + payment receipt screenshot parsed in Roman Urdu.",
+        "AIRTABLE_MEMORY: Appended event to Logs & stitched active 24h Conversations thread.",
+        "REPLY_ENGINE: Primary Gemini response formatted via JS WhatsApp sanitizer & delivered.",
+        "TAXONOMY_NORMALIZER: Thread classified -> Category: Billing | Issue: Payment Not Reflected.",
+        "ERROR_GUARD: Secondary n8n Error Trigger armed with Airtable Automations email alerting."
+      ],
+      techStackDetailed: [
+        {
+          name: "n8n (Self-Hosted)",
+          category: "Workflow Orchestration",
+          description: "Orchestrates the core multimodal support agent, session stitching, webhook deduplication, and the dedicated secondary Error Trigger incident workflow."
+        },
+        {
+          name: "Meta WhatsApp Cloud API",
+          category: "Messaging & Channels",
+          description: "Handles real-time inbound webhooks, secure media downloads for customer voice notes and screenshots, and native WhatsApp text message delivery."
+        },
+        {
+          name: "Google Gemini",
+          category: "AI & Multimodal Processing",
+          description: "Powers bilingual English & Roman Urdu text generation, audio voice-note transcription, and vision analysis for payment receipts and app error screens."
+        },
+        {
+          name: "Airtable",
+          category: "Database & Incident Alerting",
+          description: "Maintains relational Logs, 24-hour Conversations, and Errors tables with filtered operational views and automated email alerting on production errors."
+        },
+        {
+          name: "JavaScript (Custom n8n Code Nodes)",
+          category: "Backend Logic & Guardrails",
+          description: "Executes deterministic payload parsing, webhook deduplication, 14-category / 100+ issue-type taxonomy normalization, and native WhatsApp reply formatting."
+        }
+      ],
+      screenshots: ["/assets/whatsapp agent.png"]
+    };
+  }
+
   if (title === "Inbound Dispatch Voice Agent") {
     return {
       ...defaultDetails,
@@ -251,7 +396,8 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
         { name: "TypeScript Microservice (Val.town)", category: "Availability & Routing Engine", description: "Custom backend running Node/TypeScript logic to process business constraints, time-math for the 1-out-of-2-hour rule (totalOverlapMinutes <= 60), and operating windows." },
         { name: "OpenStreetMap Nominatim & OSRM", category: "Geocoding & Transit Engine", description: "Nominatim geocodes street addresses into coordinates, and OSRM calculates road network drive durations to enforce the 15-minute travel radius restriction." },
         { name: "Google Calendar API", category: "Data & Calendar Source", description: "Single shared calendar (ufound Dispatch) serving as the authoritative source of truth for technician appointments and schedule density." }
-      ]
+      ],
+      screenshots: ["/assets/inbound dispatch voice agent.png"]
     };
   }
 
@@ -1329,8 +1475,13 @@ const CategoryAppMockup: React.FC<{ category: string; title: string }> = ({ cate
 };
 
 
+interface CaseStudyPageProps {
+  darkMode: boolean;
+  toggleTheme: () => void;
+}
+
 // CORE COMPONENT: CASE STUDY PAGE
-export const CaseStudyPage: React.FC = () => {
+export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTheme }) => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   
@@ -1402,10 +1553,10 @@ export const CaseStudyPage: React.FC = () => {
 
   if (!project) {
     return (
-      <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col justify-center items-center p-6 text-center font-sans">
-        <Bot size={48} className="text-indigo-400 mb-4" />
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col justify-center items-center p-6 text-center font-sans transition-colors duration-300">
+        <Bot size={48} className="text-indigo-600 dark:text-indigo-400 mb-4" />
         <h1 className="text-2xl font-bold mb-2">Case Study Not Found</h1>
-        <p className="text-slate-400 mb-6 max-w-md">
+        <p className="text-slate-600 dark:text-slate-400 mb-6 max-w-md">
           The requested system case study slug could not be located in our active database of systems.
         </p>
         <Link 
@@ -1421,9 +1572,9 @@ export const CaseStudyPage: React.FC = () => {
 
   if (!details) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex items-center justify-center transition-colors duration-300">
         <div className="text-center font-mono text-xs text-slate-500">
-          <RefreshCw size={24} className="animate-spin text-indigo-400 mx-auto mb-2" />
+          <RefreshCw size={24} className="animate-spin text-indigo-600 dark:text-indigo-400 mx-auto mb-2" />
           <span>INITIALIZING SYSTEM DATABASE CONTROLLER...</span>
         </div>
       </div>
@@ -1551,34 +1702,34 @@ export const CaseStudyPage: React.FC = () => {
     switch (project.category) {
       case "Voice AI":
         return {
-          primary: "text-emerald-400",
+          primary: "text-emerald-600 dark:text-emerald-400",
           bg: "bg-emerald-500/10",
-          border: "border-emerald-500/20",
-          glow: "shadow-[0_0_20px_rgba(16,185,129,0.15)]",
+          border: "border-emerald-500/25 dark:border-emerald-500/20",
+          glow: "dark:shadow-[0_0_20px_rgba(16,185,129,0.15)]",
           btn: "bg-emerald-600 hover:bg-emerald-500 focus:ring-emerald-500"
         };
       case "AI Agents & Automation":
         return {
-          primary: "text-indigo-400",
+          primary: "text-indigo-600 dark:text-indigo-400",
           bg: "bg-indigo-500/10",
-          border: "border-indigo-500/20",
-          glow: "shadow-[0_0_20px_rgba(99,102,241,0.15)]",
+          border: "border-indigo-500/25 dark:border-indigo-500/20",
+          glow: "dark:shadow-[0_0_20px_rgba(99,102,241,0.15)]",
           btn: "bg-indigo-600 hover:bg-indigo-500 focus:ring-indigo-500"
         };
       case "Python & Data":
         return {
-          primary: "text-cyan-400",
+          primary: "text-cyan-700 dark:text-cyan-400",
           bg: "bg-cyan-500/10",
-          border: "border-cyan-500/20",
-          glow: "shadow-[0_0_20px_rgba(34,211,238,0.15)]",
+          border: "border-cyan-500/25 dark:border-cyan-500/20",
+          glow: "dark:shadow-[0_0_20px_rgba(34,211,238,0.15)]",
           btn: "bg-cyan-600 hover:bg-cyan-500 focus:ring-cyan-500"
         };
       default: // SaaS Products
         return {
-          primary: "text-pink-400",
+          primary: "text-pink-600 dark:text-pink-400",
           bg: "bg-pink-500/10",
-          border: "border-pink-500/20",
-          glow: "shadow-[0_0_20px_rgba(236,72,153,0.15)]",
+          border: "border-pink-500/25 dark:border-pink-500/20",
+          glow: "dark:shadow-[0_0_20px_rgba(236,72,153,0.15)]",
           btn: "bg-pink-600 hover:bg-pink-500 focus:ring-pink-500"
         };
     }
@@ -1595,25 +1746,38 @@ export const CaseStudyPage: React.FC = () => {
   const screenshotCount = allScreenshots.length;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans transition-all duration-300">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-300">
       
       {/* 1. STICKY DEDICATED HEADER */}
-      <header className="sticky top-0 bg-slate-950/90 backdrop-blur-md border-b border-slate-900/80 z-50 transition-colors">
+      <header className="sticky top-0 bg-white/85 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-900/80 z-50 transition-colors">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
           <Link 
             to="/" 
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all group"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-white transition-all group"
           >
             <ArrowLeft size={16} className="transform group-hover:-translate-x-1 transition-transform" />
             <span>Back to Portfolio</span>
           </Link>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-indigo-400 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700/80 transition-colors cursor-pointer"
+            aria-label={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          >
+            {darkMode ? <Sun size={16} /> : <Moon size={16} />}
+            <span className="text-xs font-semibold hidden sm:inline">
+              {darkMode ? "Light" : "Dark"}
+            </span>
+          </button>
         </div>
       </header>
 
       <main className="flex-grow max-w-6xl w-full mx-auto px-4 py-8 sm:py-12">
         
         {/* 3. HERO & METADATA SECTION */}
-        <section className="relative p-6 sm:p-12 bg-gradient-to-b from-[#090D16] to-slate-950 border border-slate-900 rounded-3xl overflow-hidden mb-8 shadow-2xl">
+        <section className="relative p-6 sm:p-12 bg-white dark:bg-gradient-to-b dark:from-[#090D16] dark:to-slate-950 border border-slate-200 dark:border-slate-900 rounded-3xl overflow-hidden mb-8 shadow-sm dark:shadow-2xl transition-colors">
           <div className="absolute inset-0 bg-dot-pattern opacity-15 pointer-events-none"></div>
           <div className="max-w-4xl relative z-10">
             {/* Category Tag */}
@@ -1630,12 +1794,12 @@ export const CaseStudyPage: React.FC = () => {
                   type="text"
                   value={project.title}
                   disabled
-                  className="w-full text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-400 bg-slate-900 border border-slate-800 rounded-xl p-2.5 focus:border-indigo-500 focus:outline-none"
+                  className="w-full text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl p-2.5 focus:border-indigo-500 focus:outline-none"
                   title="Project name is defined in master config file"
                 />
               </div>
             ) : (
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4 leading-tight">
                 {project.title}
               </h1>
             )}
@@ -1647,40 +1811,55 @@ export const CaseStudyPage: React.FC = () => {
                 <textarea 
                   value={details.hook}
                   onChange={(e) => saveField('hook', e.target.value)}
-                  className="w-full text-sm sm:text-base leading-relaxed text-slate-100 bg-slate-900 border border-indigo-900/30 rounded-xl p-3 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-sm sm:text-base leading-relaxed text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-900 border border-indigo-300 dark:border-indigo-900/30 rounded-xl p-3 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   rows={2}
                 />
               </div>
             ) : (
-              <p className="text-slate-300 text-base sm:text-xl leading-relaxed mb-6 font-medium">
+              <p className="text-slate-600 dark:text-slate-300 text-base sm:text-xl leading-relaxed mb-6 font-medium">
                 {details.hook}
               </p>
             )}
 
             {/* Comprehensive Purpose of the Project Section */}
             {details.purposeSummary && (
-              <div className="mb-8 p-5 sm:p-6 bg-slate-900/70 border border-slate-800/80 rounded-2xl backdrop-blur-sm shadow-inner">
-                <div className="flex items-center gap-2 mb-3 text-emerald-400 font-mono text-xs font-bold uppercase tracking-wider">
+              <div className="mb-8 p-5 sm:p-6 bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 rounded-2xl backdrop-blur-sm dark:shadow-inner transition-colors">
+                <div className="flex items-center gap-2 mb-3 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-bold uppercase tracking-wider">
                   <ShieldAlert size={14} />
                   <span>Purpose of the Project</span>
                 </div>
-                <div className="space-y-3 text-slate-200 text-sm sm:text-base leading-relaxed">
+                <div className="space-y-3 text-slate-700 dark:text-slate-200 text-sm sm:text-base leading-relaxed">
                   {details.purposeSummary.split('\n\n').map((paragraph, idx) => (
                     <p key={idx}>{paragraph}</p>
                   ))}
                 </div>
                 {details.keyHighlights && details.keyHighlights.length > 0 && (
-                  <div className="mt-5 pt-4 border-t border-slate-800/80">
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
-                      Key Highlights & Architecture
+                  <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800/80">
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
+                      Key Highlights &amp; Architecture
                     </p>
-                    <ul className="space-y-2">
-                      {details.keyHighlights.map((highlight, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300">
-                          <CheckCircle size={15} className="text-emerald-400 shrink-0 mt-0.5" />
-                          <span>{highlight}</span>
-                        </li>
-                      ))}
+                    <ul className="space-y-2.5">
+                      {details.keyHighlights.map((highlight, idx) => {
+                        const colonIdx = highlight.indexOf(':');
+                        const hasLabel = colonIdx > 0 && colonIdx < 55;
+                        const label = hasLabel ? highlight.slice(0, colonIdx) : '';
+                        const body = hasLabel ? highlight.slice(colonIdx + 1).trim() : highlight;
+
+                        return (
+                          <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            <CheckCircle size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                            <span>
+                              {hasLabel ? (
+                                <>
+                                  <strong className="text-slate-900 dark:text-white font-semibold">{label}:</strong> {body}
+                                </>
+                              ) : (
+                                highlight
+                              )}
+                            </span>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
                 )}
@@ -1688,8 +1867,8 @@ export const CaseStudyPage: React.FC = () => {
             )}
 
             {/* Launch / Live URLs */}
-            <div className="flex flex-wrap gap-4 items-center">
-              {project.link && project.link !== "#" ? (
+            {project.link && project.link !== "#" && (
+              <div className="flex flex-wrap gap-4 items-center">
                 <a 
                   href={project.link}
                   target="_blank"
@@ -1699,12 +1878,8 @@ export const CaseStudyPage: React.FC = () => {
                   <span>Launch Live System</span>
                   <ExternalLink size={14} />
                 </a>
-              ) : (
-                <div className="text-xs text-slate-500 font-semibold uppercase tracking-widest bg-slate-900/60 border border-slate-900 px-4 py-2.5 rounded-xl">
-                  🔒 Autonomous Client Sandbox Environment
-                </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </section>
 
@@ -1712,13 +1887,13 @@ export const CaseStudyPage: React.FC = () => {
         {project.category === "Voice AI" && (
           <section className="mb-12">
             <div className="mb-5">
-              <span className="text-[11px] font-semibold text-emerald-400 uppercase tracking-[0.14em] block font-sans">
+              <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-[0.14em] block font-sans">
                 Live Agent Walkthrough
               </span>
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1 font-sans">
-                From Hello to Booked — Live Call &amp; Backend Execution
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1 font-sans">
+                From Hello to Booked: Live Call &amp; Backend Execution
               </h3>
-              <p className="text-sm text-slate-400 mt-1.5 max-w-2xl">
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl">
                 Follow the live conversation on the left while watching the agent classify intent, query live schedules, confirm the booking, and update the call log in real time on the right.
               </p>
             </div>
@@ -1729,7 +1904,7 @@ export const CaseStudyPage: React.FC = () => {
 
         {/* 4. SYSTEM ARCHITECTURE & FULL PRODUCTION WORKFLOW CANVAS / DATABASE VIEW */}
         {allScreenshots.length > 0 && (
-          <section className="bg-slate-900/10 border border-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden mb-12">
+          <section className="bg-white dark:bg-slate-900/10 border border-slate-200 dark:border-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm dark:shadow-xl relative overflow-hidden mb-12 transition-colors">
             <div className="absolute inset-0 bg-dot-pattern opacity-5 pointer-events-none"></div>
 
             {/* Hidden file input for uploading Airtable & workflow screenshots */}
@@ -1748,20 +1923,24 @@ export const CaseStudyPage: React.FC = () => {
                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block font-sans">
                   Production Architecture & Database View
                 </span>
-                <h3 className="text-xl font-extrabold text-white flex items-center gap-2 mt-0.5 font-sans">
+                <h3 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5 font-sans">
                   <Terminal size={18} className={themeColors.primary} />
                   {project.title === "Automated Recruitment Ad Engine" 
                     ? "Workflow Canvas & Database Architecture" 
-                    : project.title === "AI Booking Voice Receptionist for Restaurants"
-                      ? "Voice Pipeline & Reservation Workflow Gallery"
-                      : "Application Interface & Production Architecture"}
+                    : project.title === "Multimodal AI WhatsApp Support Agent"
+                      ? "n8n Multimodal Workflow & Incident Alerting Architecture"
+                      : project.title === "Inbound Dispatch Voice Agent"
+                        ? "Inbound Dispatch & Transit Routing Architecture"
+                        : project.title === "AI Booking Voice Receptionist for Restaurants"
+                          ? "Voice Pipeline & Reservation Workflow Gallery"
+                          : "Application Interface & Production Architecture"}
                 </h3>
               </div>
 
               <div className="flex items-center gap-3 flex-wrap">
-                <div className="flex items-center gap-2 bg-slate-950/60 border border-slate-900 px-3.5 py-1.5 rounded-xl">
+                <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-900 px-3.5 py-1.5 rounded-xl">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span className="text-[10px] text-slate-400 font-mono font-bold uppercase tracking-wider">
+                  <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono font-bold uppercase tracking-wider">
                     Production Live System
                   </span>
                 </div>
@@ -1948,15 +2127,15 @@ export const CaseStudyPage: React.FC = () => {
         {/* 5. SEPARATE CHALLENGE & SOLUTION SECTIONS */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
           {/* Challenge Box */}
-          <div className="bg-[#0b0304]/40 border border-red-950/30 rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden group/challenge hover:border-red-500/20 transition-all duration-300">
+          <div className="bg-white dark:bg-[#0b0304]/40 border border-red-200/80 dark:border-red-950/30 rounded-3xl p-6 sm:p-8 shadow-sm dark:shadow-xl relative overflow-hidden group/challenge hover:border-red-300 dark:hover:border-red-500/20 transition-all duration-300">
             <div className="absolute -right-8 -top-8 w-24 h-24 bg-red-500/5 rounded-full blur-xl group-hover/challenge:bg-red-500/10 transition-colors"></div>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
                 <Info size={18} />
               </div>
               <div>
-                <span className="text-[10px] font-bold text-red-400/80 uppercase tracking-widest block font-sans">The Bottleneck</span>
-                <h3 className="text-lg font-bold text-white font-sans">The Business Challenge</h3>
+                <span className="text-[10px] font-bold text-red-600 dark:text-red-400/80 uppercase tracking-widest block font-sans">The Bottleneck</span>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white font-sans">The Business Challenge</h3>
               </div>
             </div>
             
@@ -1964,26 +2143,26 @@ export const CaseStudyPage: React.FC = () => {
               <textarea 
                 value={details.problem}
                 onChange={(e) => saveField('problem', e.target.value)}
-                className="w-full text-xs sm:text-sm leading-relaxed text-slate-300 bg-slate-950 border border-red-900/40 rounded-xl p-4 focus:outline-none focus:border-red-500 font-sans"
+                className="w-full text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 border border-red-300 dark:border-red-900/40 rounded-xl p-4 focus:outline-none focus:border-red-500 font-sans"
                 rows={5}
               />
             ) : (
-              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed font-sans font-light">
+              <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed font-sans">
                 {details.problem}
               </p>
             )}
           </div>
 
           {/* Solution Box */}
-          <div className="bg-[#030b06]/40 border border-emerald-950/30 rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden group/solution hover:border-emerald-500/20 transition-all duration-300">
+          <div className="bg-white dark:bg-[#030b06]/40 border border-emerald-200/80 dark:border-emerald-950/30 rounded-3xl p-6 sm:p-8 shadow-sm dark:shadow-xl relative overflow-hidden group/solution hover:border-emerald-300 dark:hover:border-emerald-500/20 transition-all duration-300">
             <div className="absolute -right-8 -top-8 w-24 h-24 bg-emerald-500/5 rounded-full blur-xl group-hover/solution:bg-emerald-500/10 transition-colors"></div>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <CheckCircle size={18} />
               </div>
               <div>
-                <span className="text-[10px] font-bold text-emerald-400/80 uppercase tracking-widest block font-sans">The Resolution</span>
-                <h3 className="text-lg font-bold text-white font-sans">Our Engineering Solution</h3>
+                <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400/80 uppercase tracking-widest block font-sans">The Resolution</span>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white font-sans">Our Engineering Solution</h3>
               </div>
             </div>
             
@@ -1991,11 +2170,11 @@ export const CaseStudyPage: React.FC = () => {
               <textarea 
                 value={details.solution}
                 onChange={(e) => saveField('solution', e.target.value)}
-                className="w-full text-xs sm:text-sm leading-relaxed text-slate-300 bg-slate-950 border border-emerald-900/40 rounded-xl p-4 focus:outline-none focus:border-emerald-500 font-sans"
+                className="w-full text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 border border-emerald-300 dark:border-emerald-900/40 rounded-xl p-4 focus:outline-none focus:border-emerald-500 font-sans"
                 rows={5}
               />
             ) : (
-              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed font-sans font-light">
+              <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed font-sans">
                 {details.solution}
               </p>
             )}
@@ -2003,17 +2182,17 @@ export const CaseStudyPage: React.FC = () => {
         </section>
 
         {/* 6. BUSINESS IMPACT: BEFORE VS. AFTER ANALYSIS */}
-        <section className="bg-[#090D16]/40 border border-slate-900 rounded-3xl p-6 sm:p-8 mb-12 shadow-xl">
+        <section className="bg-white dark:bg-[#090D16]/40 border border-slate-200 dark:border-slate-900 rounded-3xl p-6 sm:p-8 mb-12 shadow-sm dark:shadow-xl transition-colors">
           <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block font-sans">Key Changes & Benefits</span>
-              <h3 className="text-xl font-extrabold text-white flex items-center gap-2 mt-0.5 font-sans">
+              <h3 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5 font-sans">
                 <TrendingUp size={16} className={themeColors.primary} />
                 The Real Difference: Before vs. After
               </h3>
             </div>
-            <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-              <span className="px-2.5 py-1 rounded bg-slate-950 border border-slate-900">
+            <div className="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
+              <span className="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-900">
                 Category: <span className={themeColors.primary}>{project.category}</span>
               </span>
             </div>
@@ -2021,12 +2200,12 @@ export const CaseStudyPage: React.FC = () => {
 
           {editMode ? (
             <div className="space-y-4">
-              <div className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider font-sans mb-2">
+              <div className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider font-sans mb-2">
                 ✍️ Customize Comparison Rows
               </div>
               <div className="grid grid-cols-1 gap-4">
                 {(details.comparisons || getCaseStudyDefaults(project).comparisons || []).map((item, idx) => (
-                  <div key={idx} className="bg-slate-950/60 border border-slate-900 rounded-2xl p-5 space-y-4">
+                  <div key={idx} className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-900 rounded-2xl p-5 space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-[8px] text-slate-500 uppercase font-bold tracking-wider mb-1">What Improved (e.g., Speed, Time Saved, Cost)</label>
@@ -2038,7 +2217,7 @@ export const CaseStudyPage: React.FC = () => {
                             newComps[idx] = { ...newComps[idx], metric: e.target.value };
                             saveField('comparisons', newComps);
                           }}
-                          className="w-full text-xs font-bold text-indigo-300 bg-slate-900 border border-slate-800 rounded-lg p-2.5 focus:outline-none focus:border-indigo-500"
+                          className="w-full text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-2.5 focus:outline-none focus:border-indigo-500"
                         />
                       </div>
                       <div>
@@ -2051,7 +2230,7 @@ export const CaseStudyPage: React.FC = () => {
                             newComps[idx] = { ...newComps[idx], impact: e.target.value };
                             saveField('comparisons', newComps);
                           }}
-                          className="w-full text-xs font-bold text-emerald-300 bg-slate-900 border border-slate-800 rounded-lg p-2.5 focus:outline-none focus:border-emerald-500"
+                          className="w-full text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-2.5 focus:outline-none focus:border-emerald-500"
                         />
                       </div>
                     </div>
@@ -2066,7 +2245,7 @@ export const CaseStudyPage: React.FC = () => {
                             newComps[idx] = { ...newComps[idx], before: e.target.value };
                             saveField('comparisons', newComps);
                           }}
-                          className="w-full text-xs text-slate-300 bg-slate-900 border border-slate-800 rounded-lg p-2.5 focus:outline-none focus:border-indigo-500"
+                          className="w-full text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-2.5 focus:outline-none focus:border-indigo-500"
                           rows={2}
                         />
                       </div>
@@ -2079,7 +2258,7 @@ export const CaseStudyPage: React.FC = () => {
                             newComps[idx] = { ...newComps[idx], after: e.target.value };
                             saveField('comparisons', newComps);
                           }}
-                          className="w-full text-xs text-slate-300 bg-slate-900 border border-slate-800 rounded-lg p-2.5 focus:outline-none focus:border-indigo-500"
+                          className="w-full text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-2.5 focus:outline-none focus:border-indigo-500"
                           rows={2}
                         />
                       </div>
@@ -2091,13 +2270,13 @@ export const CaseStudyPage: React.FC = () => {
           ) : (
             <div className="space-y-4">
               {/* Desktop Table Header */}
-              <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 bg-slate-950/40 border border-slate-900 rounded-xl text-[9px] font-bold text-slate-400 uppercase tracking-widest font-mono">
+              <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-900 rounded-xl text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest font-mono">
                 <div className="col-span-3">Area of Improvement</div>
-                <div className="col-span-4 flex items-center gap-1.5 text-red-400">
+                <div className="col-span-4 flex items-center gap-1.5 text-red-600 dark:text-red-400">
                   <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
                   The Old Way (Manual)
                 </div>
-                <div className="col-span-3 flex items-center gap-1.5 text-emerald-400">
+                <div className="col-span-3 flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                   The New Way (Automated)
                 </div>
@@ -2109,10 +2288,10 @@ export const CaseStudyPage: React.FC = () => {
                 {(details.comparisons || getCaseStudyDefaults(project).comparisons || []).map((item, idx) => (
                   <div 
                     key={idx} 
-                    className="group border border-slate-900 bg-slate-950/20 hover:border-slate-800/80 rounded-2xl p-5 md:p-6 transition-all duration-300 relative overflow-hidden"
+                    className="group border border-slate-200 dark:border-slate-900 bg-slate-50/50 dark:bg-slate-950/20 hover:border-slate-300 dark:hover:border-slate-800/80 rounded-2xl p-5 md:p-6 transition-all duration-300 relative overflow-hidden"
                   >
                     {/* Glowing highlight row overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-slate-900/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-slate-100/60 dark:via-slate-900/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
 
                     {/* Desktop Responsive Row */}
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center relative z-10">
@@ -2121,41 +2300,41 @@ export const CaseStudyPage: React.FC = () => {
                         <div className={`w-1.5 h-8 rounded-full ${themeColors.bg} shrink-0`} />
                         <div>
                           <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block font-sans">Improvement {idx + 1}</span>
-                          <span className="text-sm font-bold text-white tracking-tight leading-snug block font-sans">
+                          <span className="text-sm font-bold text-slate-900 dark:text-white tracking-tight leading-snug block font-sans">
                             {item.metric}
                           </span>
                         </div>
                       </div>
 
                       {/* Before Column */}
-                      <div className="md:col-span-4 bg-red-950/5 border border-red-950/20 rounded-xl p-3 flex gap-2.5 items-start">
-                        <div className="w-4 h-4 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center shrink-0 mt-0.5 text-red-400 text-[10px] font-bold font-mono">
+                      <div className="md:col-span-4 bg-red-50/70 dark:bg-red-950/5 border border-red-200/70 dark:border-red-950/20 rounded-xl p-3 flex gap-2.5 items-start">
+                        <div className="w-4 h-4 rounded-full bg-red-100 dark:bg-red-500/10 border border-red-300 dark:border-red-500/20 flex items-center justify-center shrink-0 mt-0.5 text-red-600 dark:text-red-400 text-[10px] font-bold font-mono">
                           ×
                         </div>
                         <div>
-                          <span className="text-[9px] font-extrabold text-red-400/80 uppercase tracking-widest block font-sans">Old Way (Manual)</span>
-                          <p className="text-slate-300 text-xs leading-relaxed font-sans mt-1 font-light">
+                          <span className="text-[9px] font-extrabold text-red-600 dark:text-red-400/80 uppercase tracking-widest block font-sans">Old Way (Manual)</span>
+                          <p className="text-slate-700 dark:text-slate-300 text-xs leading-relaxed font-sans mt-1">
                             {item.before}
                           </p>
                         </div>
                       </div>
 
                       {/* After Column */}
-                      <div className="md:col-span-3 bg-emerald-950/5 border border-emerald-950/20 rounded-xl p-3 flex gap-2.5 items-start">
-                        <div className="w-4 h-4 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0 mt-0.5 text-emerald-400 text-[10px]">
+                      <div className="md:col-span-3 bg-emerald-50/70 dark:bg-emerald-950/5 border border-emerald-200/70 dark:border-emerald-950/20 rounded-xl p-3 flex gap-2.5 items-start">
+                        <div className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/20 flex items-center justify-center shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400 text-[10px]">
                           ✓
                         </div>
                         <div>
-                          <span className="text-[9px] font-extrabold text-emerald-400/80 uppercase tracking-widest block font-sans">New Way (Automated)</span>
-                          <p className="text-slate-300 text-xs leading-relaxed font-sans mt-1 font-light">
+                          <span className="text-[9px] font-extrabold text-emerald-700 dark:text-emerald-400/80 uppercase tracking-widest block font-sans">New Way (Automated)</span>
+                          <p className="text-slate-700 dark:text-slate-300 text-xs leading-relaxed font-sans mt-1">
                             {item.after}
                           </p>
                         </div>
                       </div>
 
                       {/* Impact Highlight Column */}
-                      <div className="md:col-span-2 text-left md:text-right flex md:flex-col justify-between md:justify-center items-center md:items-end border-t border-slate-900 md:border-t-0 pt-3 md:pt-0 gap-2">
-                        <span className="text-[9px] font-extrabold text-slate-400 uppercase tracking-widest md:hidden font-sans font-bold">Result:</span>
+                      <div className="md:col-span-2 text-left md:text-right flex md:flex-col justify-between md:justify-center items-center md:items-end border-t border-slate-200 dark:border-slate-900 md:border-t-0 pt-3 md:pt-0 gap-2">
+                        <span className="text-[9px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest md:hidden font-sans font-bold">Result:</span>
                         <div className="text-right">
                           <span className={`text-sm font-extrabold tracking-tight ${themeColors.primary} block font-sans`}>
                             {item.impact}
@@ -2172,19 +2351,19 @@ export const CaseStudyPage: React.FC = () => {
         </section>
 
         {/* 7. ENHANCED CORE PIPELINE MILESTONES SEQUENTIAL DATAFLOW */}
-        <section className="bg-slate-900/10 border border-slate-900 rounded-3xl p-6 sm:p-8 mb-12 shadow-xl relative overflow-hidden">
+        <section className="bg-white dark:bg-slate-900/10 border border-slate-200 dark:border-slate-900 rounded-3xl p-6 sm:p-8 mb-12 shadow-sm dark:shadow-xl relative overflow-hidden transition-colors">
           <div className="absolute inset-0 bg-dot-pattern opacity-5 pointer-events-none"></div>
-          <div className="mb-8 pb-4 border-b border-slate-900/60 flex justify-between items-center">
+          <div className="mb-8 pb-4 border-b border-slate-200 dark:border-slate-900/60 flex justify-between items-center">
             <div>
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block font-sans">System Architecture</span>
-              <h3 className="text-xl font-extrabold text-white flex items-center gap-2 mt-0.5 font-sans">
+              <h3 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5 font-sans">
                 <Workflow size={18} className={themeColors.primary} />
                 Core Pipeline & Data Flow
               </h3>
             </div>
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-slate-950/60 border border-slate-850 rounded-lg">
-              <Activity size={12} className="text-indigo-400 animate-pulse" />
-              <span className="text-[9px] text-slate-400 font-mono font-bold tracking-wider uppercase">Sequential Flow</span>
+            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-lg">
+              <Activity size={12} className="text-indigo-600 dark:text-indigo-400 animate-pulse" />
+              <span className="text-[9px] text-slate-600 dark:text-slate-400 font-mono font-bold tracking-wider uppercase">Sequential Flow</span>
             </div>
           </div>
 
@@ -2199,10 +2378,10 @@ export const CaseStudyPage: React.FC = () => {
                     <div className="hidden md:block absolute top-10 left-[calc(100%-12px)] w-8 h-[2px] bg-gradient-to-r from-indigo-500/40 to-indigo-500/10 z-0"></div>
                   )}
                   
-                  <div className="bg-slate-950/40 border border-slate-900 hover:border-slate-800 rounded-2xl p-6 h-full relative z-10 transition-all duration-300 hover:translate-y-[-4px] shadow-lg flex flex-col justify-between">
+                  <div className="bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-900 hover:border-indigo-300 dark:hover:border-slate-800 rounded-2xl p-6 h-full relative z-10 transition-all duration-300 hover:translate-y-[-4px] shadow-sm dark:shadow-lg flex flex-col justify-between">
                     <div>
                       <div className="flex justify-between items-start mb-4">
-                        <div className="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 font-bold flex items-center justify-center font-mono text-sm shadow-md group-hover/step:border-indigo-500/30 transition-colors">
+                        <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-bold flex items-center justify-center font-mono text-sm shadow-sm dark:shadow-md group-hover/step:border-indigo-500/40 transition-colors">
                           {step.step}
                         </div>
                         <div className={`w-8 h-8 rounded-lg ${themeColors.bg} ${themeColors.primary} flex items-center justify-center border ${themeColors.border}`}>
@@ -2222,7 +2401,7 @@ export const CaseStudyPage: React.FC = () => {
                                 newSteps[idx].title = e.target.value;
                                 saveField('howItWorksSteps', newSteps);
                               }}
-                              className="w-full text-xs bg-slate-900 border border-slate-800 rounded-lg p-2 text-white font-bold"
+                              className="w-full text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-2 text-slate-900 dark:text-white font-bold"
                             />
                           </div>
                           <div>
@@ -2234,17 +2413,17 @@ export const CaseStudyPage: React.FC = () => {
                                 newSteps[idx].desc = e.target.value;
                                 saveField('howItWorksSteps', newSteps);
                               }}
-                              className="w-full text-xs bg-slate-900 border border-slate-800 rounded-lg p-2 text-slate-300"
+                              className="w-full text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-2 text-slate-700 dark:text-slate-300"
                               rows={3}
                             />
                           </div>
                         </div>
                       ) : (
                         <>
-                          <h4 className="text-base font-bold text-white font-sans group-hover/step:text-indigo-400 transition-colors mb-2">
+                          <h4 className="text-base font-bold text-slate-900 dark:text-white font-sans group-hover/step:text-indigo-600 dark:group-hover/step:text-indigo-400 transition-colors mb-2">
                             {step.title}
                           </h4>
-                          <p className="text-slate-300 text-xs leading-relaxed font-sans font-light">
+                          <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-[13px] leading-relaxed font-sans">
                             {step.desc}
                           </p>
                         </>
@@ -2258,11 +2437,11 @@ export const CaseStudyPage: React.FC = () => {
         </section>
 
         {/* 5. APP FEATURES LIST & CAPABILITIES DIRECTORY */}
-        <section className="bg-slate-900/20 border border-slate-900 rounded-3xl p-6 sm:p-8 mb-12 shadow-xl">
-          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6 pb-4 border-b border-slate-900/60">
+        <section className="bg-white dark:bg-slate-900/20 border border-slate-200 dark:border-slate-900 rounded-3xl p-6 sm:p-8 mb-12 shadow-sm dark:shadow-xl transition-colors">
+          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6 pb-4 border-b border-slate-200 dark:border-slate-900/60">
             <div>
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Functional Specifications</span>
-              <h3 className="text-xl font-extrabold text-white flex items-center gap-2 mt-0.5">
+              <h3 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5">
                 <Layers size={16} className={themeColors.primary} />
                 Feature Directory & Capabilities
               </h3>
@@ -2339,7 +2518,7 @@ export const CaseStudyPage: React.FC = () => {
           )}
 
           {/* GRID OF CARDS */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {details.features.map((feat, idx) => {
               const IconComp = ICON_MAP[feat.iconName] || Cpu;
               const isEditingThis = editingFeatureIndex === idx;
@@ -2347,10 +2526,10 @@ export const CaseStudyPage: React.FC = () => {
               return (
                 <div 
                   key={idx} 
-                  className={`border rounded-2xl p-5 hover:border-slate-800 transition-all ${
+                  className={`border rounded-2xl p-6 transition-all duration-200 flex flex-col ${
                     isEditingThis 
-                      ? 'bg-slate-950 border-indigo-500/60 shadow-[0_0_15px_rgba(99,102,241,0.15)]' 
-                      : 'bg-slate-950/40 border-slate-900'
+                      ? 'bg-white dark:bg-slate-950 border-indigo-500/60 shadow-[0_0_15px_rgba(99,102,241,0.15)]' 
+                      : 'bg-slate-50/80 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800/80 hover:border-indigo-300 dark:hover:border-slate-700 hover:bg-white dark:hover:bg-slate-950/90'
                   } relative group/card`}
                 >
                   
@@ -2363,7 +2542,7 @@ export const CaseStudyPage: React.FC = () => {
                           type="text"
                           value={editFeatureTitle}
                           onChange={(e) => setEditFeatureTitle(e.target.value)}
-                          className="w-full bg-slate-900 border border-slate-800 rounded p-1 text-white"
+                          className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded p-1 text-slate-900 dark:text-white"
                         />
                       </div>
                       
@@ -2372,7 +2551,7 @@ export const CaseStudyPage: React.FC = () => {
                         <select 
                           value={editFeatureIcon}
                           onChange={(e) => setEditFeatureIcon(e.target.value)}
-                          className="w-full bg-slate-900 border border-slate-800 rounded p-1 text-slate-200"
+                          className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded p-1 text-slate-800 dark:text-slate-200"
                         >
                           {Object.keys(ICON_MAP).map(key => (
                             <option key={key} value={key}>{key}</option>
@@ -2385,7 +2564,7 @@ export const CaseStudyPage: React.FC = () => {
                         <textarea 
                           value={editFeatureDesc}
                           onChange={(e) => setEditFeatureDesc(e.target.value)}
-                          className="w-full bg-slate-900 border border-slate-800 rounded p-1 text-slate-300"
+                          className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded p-1 text-slate-700 dark:text-slate-300"
                           rows={3}
                         />
                       </div>
@@ -2393,7 +2572,7 @@ export const CaseStudyPage: React.FC = () => {
                       <div className="flex gap-1.5 justify-end pt-2">
                         <button 
                           onClick={() => setEditingFeatureIndex(null)}
-                          className="px-2 py-1 bg-slate-900 text-slate-400 rounded hover:text-white"
+                          className="px-2 py-1 bg-slate-200 dark:bg-slate-900 text-slate-600 dark:text-slate-400 rounded hover:text-slate-900 dark:hover:text-white"
                         >
                           Cancel
                         </button>
@@ -2408,8 +2587,8 @@ export const CaseStudyPage: React.FC = () => {
                   ) : (
                     <>
                       {/* Standard Render */}
-                      <div className="flex justify-between items-start mb-3">
-                        <div className={`w-9 h-9 rounded-xl ${themeColors.bg} border ${themeColors.border} ${themeColors.primary} flex items-center justify-center shrink-0`}>
+                      <div className="flex justify-between items-start mb-4">
+                        <div className={`w-10 h-10 rounded-xl ${themeColors.bg} border ${themeColors.border} ${themeColors.primary} flex items-center justify-center shrink-0`}>
                           <IconComp size={18} />
                         </div>
 
@@ -2418,14 +2597,14 @@ export const CaseStudyPage: React.FC = () => {
                           <div className="flex gap-1 opacity-0 group-hover/card:opacity-100 transition-opacity">
                             <button
                               onClick={() => handleStartEditFeature(idx, feat)}
-                              className="w-7 h-7 bg-slate-900 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-indigo-400 flex items-center justify-center border border-slate-800 transition-colors"
+                              className="w-7 h-7 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center border border-slate-200 dark:border-slate-800 transition-colors"
                               title="Edit Feature"
                             >
                               <Edit2 size={12} />
                             </button>
                             <button
                               onClick={() => handleDeleteFeature(idx)}
-                              className="w-7 h-7 bg-slate-900 hover:bg-red-900 rounded-lg text-slate-400 hover:text-white flex items-center justify-center border border-slate-800 transition-colors"
+                              className="w-7 h-7 bg-slate-100 dark:bg-slate-900 hover:bg-red-600 dark:hover:bg-red-900 rounded-lg text-slate-500 dark:text-slate-400 hover:text-white flex items-center justify-center border border-slate-200 dark:border-slate-800 transition-colors"
                               title="Delete Feature"
                             >
                               <Trash2 size={12} />
@@ -2434,8 +2613,12 @@ export const CaseStudyPage: React.FC = () => {
                         )}
                       </div>
                       
-                      <h4 className="text-sm font-bold text-white mb-2 font-mono">{feat.title}</h4>
-                      <p className="text-slate-400 text-xs leading-relaxed font-mono">{feat.desc}</p>
+                      <h4 className="text-[15px] font-bold text-slate-900 dark:text-white tracking-tight leading-snug mb-2 font-sans">
+                        {feat.title}
+                      </h4>
+                      <p className="text-slate-600 dark:text-slate-300 text-[13px] leading-relaxed font-sans">
+                        {feat.desc}
+                      </p>
                     </>
                   )}
                 </div>
@@ -2445,10 +2628,10 @@ export const CaseStudyPage: React.FC = () => {
         </section>
 
         {/* 6. TECHNICAL STACK ARCHITECTURE */}
-        <section className="bg-slate-900/20 border border-slate-900 rounded-3xl p-6 sm:p-8 mb-12 shadow-xl">
+        <section className="bg-white dark:bg-slate-900/20 border border-slate-200 dark:border-slate-900 rounded-3xl p-6 sm:p-8 mb-12 shadow-sm dark:shadow-xl transition-colors">
           <div className="mb-6">
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Core Integration Layout</span>
-            <h3 className="text-xl font-extrabold text-white flex items-center gap-2 mt-0.5">
+            <h3 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5">
               <Cpu size={16} className={themeColors.primary} />
               System Technology Stack Detail
             </h3>
@@ -2456,11 +2639,16 @@ export const CaseStudyPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {details.techStackDetailed.map((tech, idx) => (
-              <div key={idx} className="bg-slate-950/40 border border-slate-900 rounded-2xl p-4 flex flex-col justify-between hover:border-slate-800 transition-all">
+              <div key={idx} className="bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 flex flex-col justify-between hover:border-indigo-300 dark:hover:border-slate-700 transition-all">
                 <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-xs font-bold text-white font-mono">{tech.name}</span>
-                    <span className="text-[8px] bg-slate-900 text-slate-400 px-2 py-0.5 rounded border border-slate-800 font-bold uppercase tracking-wider font-mono">
+                  <div className="flex flex-wrap justify-between items-center gap-3 mb-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <TechStackLogo name={tech.name} darkMode={darkMode} />
+                      <span className="text-sm font-bold text-slate-900 dark:text-white font-sans tracking-tight">
+                        {tech.name}
+                      </span>
+                    </div>
+                    <span className="text-[10px] bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 px-2.5 py-0.5 rounded-md border border-slate-200 dark:border-slate-800 font-semibold uppercase tracking-wider font-sans shrink-0">
                       {tech.category}
                     </span>
                   </div>
@@ -2472,11 +2660,11 @@ export const CaseStudyPage: React.FC = () => {
                         newTech[idx].description = e.target.value;
                         saveField('techStackDetailed', newTech);
                       }}
-                      className="w-full text-[10px] text-slate-300 bg-slate-900 border border-slate-800 rounded p-1.5 font-mono"
+                      className="w-full text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded p-2 font-sans"
                       rows={2}
                     />
                   ) : (
-                    <p className="text-slate-400 text-[10px] leading-relaxed font-mono">
+                    <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-[13px] leading-relaxed font-sans">
                       {tech.description}
                     </p>
                   )}
@@ -2488,22 +2676,22 @@ export const CaseStudyPage: React.FC = () => {
 
         {/* 7. RELATED SYSTEMS / DISCOVER NEXT */}
         {related.length > 0 && (
-          <section className="mt-16 p-6 sm:p-10 bg-gradient-to-t from-slate-950 via-[#060A12] to-slate-950 border border-slate-900 rounded-3xl">
-            <h3 className="text-xs font-bold text-slate-400 mb-6 uppercase tracking-wider font-mono">Discover other {project.category} solutions</h3>
+          <section className="mt-16 p-6 sm:p-10 bg-white dark:bg-gradient-to-t dark:from-slate-950 dark:via-[#060A12] dark:to-slate-950 border border-slate-200 dark:border-slate-900 rounded-3xl shadow-sm dark:shadow-none transition-colors">
+            <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-6 uppercase tracking-wider font-mono">Discover other {project.category} solutions</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {related.map((p, idx) => (
                 <Link 
                   key={idx}
                   to={`/project/${slugify(p.title)}`}
-                  className="bg-slate-950/40 hover:bg-slate-950 border border-slate-900 hover:border-indigo-500/30 rounded-2xl p-6 cursor-pointer transition-all group block shadow-md"
+                  className="bg-slate-50/70 dark:bg-slate-950/40 hover:bg-white dark:hover:bg-slate-950 border border-slate-200 dark:border-slate-900 hover:border-indigo-300 dark:hover:border-indigo-500/30 rounded-2xl p-6 cursor-pointer transition-all group block shadow-sm dark:shadow-md"
                 >
-                  <h4 className="text-sm font-bold text-white group-hover:text-indigo-400 transition-colors mb-2 font-mono">
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors mb-2 font-sans">
                     {p.title}
                   </h4>
-                  <p className="text-slate-400 text-xs line-clamp-2 leading-relaxed mb-4 font-mono">
+                  <p className="text-slate-600 dark:text-slate-400 text-xs line-clamp-2 leading-relaxed mb-4 font-sans">
                     {p.description}
                   </p>
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-indigo-400 uppercase tracking-wider font-mono">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider font-mono">
                     <span>Explore System Study</span>
                     <ArrowRight size={12} className="transform group-hover:translate-x-1 transition-transform" />
                   </span>
@@ -2515,7 +2703,7 @@ export const CaseStudyPage: React.FC = () => {
       </main>
 
       {/* 8. FOOTER FOOTNOTE */}
-      <footer className="py-12 bg-slate-950 text-center text-xs text-slate-600 border-t border-slate-900/60 font-mono">
+      <footer className="py-12 bg-slate-50 dark:bg-slate-950 text-center text-xs text-slate-500 dark:text-slate-600 border-t border-slate-200 dark:border-slate-900/60 font-mono transition-colors">
         Anas Mobin AI Systems Portfolio © 2026. Built with absolute precision.
       </footer>
 

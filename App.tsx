@@ -28,7 +28,16 @@ const HomeView: React.FC<{ darkMode: boolean; toggleTheme: () => void }> = ({ da
 );
 
 function App() {
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('portfolio_theme');
+      if (saved === 'light') return false;
+      if (saved === 'dark') return true;
+    } catch {
+      // ignore storage errors
+    }
+    return true;
+  });
 
   useEffect(() => {
     if (darkMode) {
@@ -36,10 +45,15 @@ function App() {
     } else {
       document.documentElement.classList.remove('dark');
     }
+    try {
+      localStorage.setItem('portfolio_theme', darkMode ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
   }, [darkMode]);
 
   const toggleTheme = () => {
-    setDarkMode(!darkMode);
+    setDarkMode((prev) => !prev);
   };
 
   return (
@@ -48,7 +62,10 @@ function App() {
         <CustomCursor />
         <Routes>
           <Route path="/" element={<HomeView darkMode={darkMode} toggleTheme={toggleTheme} />} />
-          <Route path="/project/:slug" element={<CaseStudyPage />} />
+          <Route
+            path="/project/:slug"
+            element={<CaseStudyPage darkMode={darkMode} toggleTheme={toggleTheme} />}
+          />
         </Routes>
         <AnasAiChatbot />
       </div>

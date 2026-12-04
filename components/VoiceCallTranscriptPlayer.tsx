@@ -982,30 +982,30 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
       {/* Split-Screen Live Demo Container */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* LEFT PANEL: Live Call Transcript */}
-        <div className="lg:col-span-7 bg-[#090D16] border border-slate-800/90 rounded-2xl overflow-hidden flex flex-col h-[560px] sm:h-[600px] shadow-2xl">
+        <div className="lg:col-span-7 bg-white dark:bg-[#090D16] border border-slate-200 dark:border-slate-800/90 rounded-2xl overflow-hidden flex flex-col h-[560px] sm:h-[600px] shadow-md dark:shadow-2xl transition-colors">
           {/* Header */}
-          <div className="px-5 py-4 flex items-center justify-between gap-3 bg-slate-950/60">
+          <div className="px-5 py-4 flex items-center justify-between gap-3 bg-slate-50/90 dark:bg-slate-950/60">
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 border transition-colors ${
                   stageState.callEnded
-                    ? 'bg-slate-900 border-slate-700 text-slate-400'
-                    : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                    ? 'bg-slate-100 dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400'
+                    : 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
                 }`}
               >
                 <Phone size={15} />
               </div>
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-white tracking-tight truncate">
+                <div className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight truncate">
                   {config.businessName}
                 </div>
-                <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
+                <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {!stageState.callEnded && isRunning ? (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse shrink-0" />
                   ) : stageState.callEnded ? (
-                    <CheckCircle2 size={12} className="text-emerald-400 shrink-0" />
+                    <CheckCircle2 size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                   ) : (
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400 shrink-0" />
                   )}
                   <span>{callStatusLabel}</span>
                   {mode === 'audio' && config.hasFullSyncedAudio && (
@@ -1025,8 +1025,8 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                   onClick={handleToggleRealAudio}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all border cursor-pointer ${
                     (mode === 'audio' && config.hasFullSyncedAudio) || (!config.hasFullSyncedAudio && isAudioPlaying)
-                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                      : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white hover:border-slate-700'
+                      ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                   title={
                     config.hasFullSyncedAudio
@@ -1064,7 +1064,7 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
               <button
                 type="button"
                 onClick={handleReplay}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors cursor-pointer"
               >
                 <RotateCcw size={13} />
                 <span>Replay</span>
@@ -1080,10 +1080,10 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
             aria-valuemin={0}
             aria-valuemax={100}
             title="Click to jump to any point in the call"
-            className="h-1 w-full bg-slate-900 cursor-pointer relative group"
+            className="h-1 w-full bg-slate-200 dark:bg-slate-900 cursor-pointer relative group"
           >
             <div
-              className="h-full bg-emerald-400 transition-all duration-200"
+              className="h-full bg-emerald-500 dark:bg-emerald-400 transition-all duration-200"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -1114,12 +1114,12 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                   >
                     <div
                       className={`flex items-center gap-2 mb-1.5 px-1 text-[10px] font-semibold tracking-wider uppercase ${
-                        isAgent ? 'text-slate-400' : 'text-slate-500'
+                        isAgent ? 'text-slate-500 dark:text-slate-400' : 'text-slate-500'
                       }`}
                     >
                       <span>{isAgent ? config.agentName : config.callerRoleLabel}</span>
                       {mode === 'audio' && config.hasFullSyncedAudio && (
-                        <span className="font-mono text-[10px] text-slate-600 tabular-nums">
+                        <span className="font-mono text-[10px] text-slate-400 dark:text-slate-600 tabular-nums">
                           {formatTime(line.time)}
                         </span>
                       )}
@@ -1128,13 +1128,13 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                     <div
                       className={`max-w-[86%] sm:max-w-[82%] px-4 py-3 text-[13.5px] leading-relaxed ${
                         isAgent
-                          ? 'bg-slate-900/95 border border-slate-800/90 text-slate-100 rounded-2xl rounded-tl-sm'
-                          : 'bg-slate-100 text-slate-950 font-medium rounded-2xl rounded-tr-sm shadow-sm'
+                          ? 'bg-slate-100 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800/90 text-slate-800 dark:text-slate-100 rounded-2xl rounded-tl-sm'
+                          : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 font-medium rounded-2xl rounded-tr-sm shadow-sm'
                       }`}
                     >
                       <span>{displayText}</span>
                       {isStillTyping && (
-                        <span className="inline-block w-1.5 h-3.5 bg-emerald-400 ml-1 align-middle animate-pulse rounded-xs" />
+                        <span className="inline-block w-1.5 h-3.5 bg-emerald-500 dark:bg-emerald-400 ml-1 align-middle animate-pulse rounded-xs" />
                       )}
                     </div>
                   </motion.div>
@@ -1149,20 +1149,20 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                 animate={{ opacity: 1 }}
                 className="pt-2 flex items-center justify-center gap-3 text-[11px] text-slate-500"
               >
-                <span className="h-px flex-1 bg-slate-800/80" />
+                <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800/80" />
                 <span>Call completed · Outcome synced</span>
-                <span className="h-px flex-1 bg-slate-800/80" />
+                <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800/80" />
               </motion.div>
             )}
           </div>
 
           {/* Bottom Control Strip */}
-          <div className="px-5 py-3 border-t border-slate-800/90 bg-slate-950/70 flex items-center justify-between gap-3">
+          <div className="px-5 py-3 border-t border-slate-200 dark:border-slate-800/90 bg-slate-50/90 dark:bg-slate-950/70 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleTogglePlayPause}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 text-xs font-medium transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors cursor-pointer"
               >
                 {isRunning ? <Pause size={13} /> : <Play size={13} />}
                 <span>{isRunning ? 'Pause' : stageState.callEnded ? 'Play Again' : 'Resume'}</span>
@@ -1172,7 +1172,7 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                 <button
                   type="button"
                   onClick={handleSkipToEnd}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-900 text-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 text-xs transition-colors cursor-pointer"
                   title="Jump directly to completed booking state"
                 >
                   <SkipForward size={13} />
@@ -1185,7 +1185,7 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                   <button
                     type="button"
                     onClick={handleToggleMute}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors cursor-pointer"
                     aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
                   >
                     {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
@@ -1193,7 +1193,7 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                   <button
                     type="button"
                     onClick={handleCycleSpeed}
-                    className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-300 hover:text-white tabular-nums cursor-pointer"
+                    className="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white tabular-nums cursor-pointer"
                     title="Change playback speed"
                   >
                     {playbackRate}x
@@ -1209,10 +1209,10 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
               <button
                 type="button"
                 onClick={handleCopyTranscript}
-                className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                 title="Copy full transcript"
               >
-                {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+                {copied ? <Check size={13} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={13} />}
                 <span>{copied ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
@@ -1220,11 +1220,11 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
         </div>
 
         {/* RIGHT PANEL: What Agent Is Doing + Live Call Log */}
-        <div className="lg:col-span-5 bg-[#090D16] border border-slate-800/90 rounded-2xl overflow-hidden flex flex-col h-[560px] sm:h-[600px] shadow-2xl">
+        <div className="lg:col-span-5 bg-white dark:bg-[#090D16] border border-slate-200 dark:border-slate-800/90 rounded-2xl overflow-hidden flex flex-col h-[560px] sm:h-[600px] shadow-md dark:shadow-2xl transition-colors">
           {/* Top Execution Panel */}
           <div ref={rightScrollRef} className="flex-1 overflow-y-auto p-5 flex flex-col">
             <div className="flex items-center justify-between gap-2 mb-4">
-              <span className="text-[11px] font-semibold tracking-[0.12em] uppercase text-slate-400">
+              <span className="text-[11px] font-semibold tracking-[0.12em] uppercase text-slate-500 dark:text-slate-400">
                 What {config.agentName} is doing
               </span>
               <span className="text-[11px] font-mono text-slate-500 truncate">
@@ -1240,12 +1240,12 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                   key="listening"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="flex items-center gap-3 py-3 text-sm text-slate-400"
+                  className="flex items-center gap-3 py-3 text-sm text-slate-500 dark:text-slate-400"
                 >
                   <div className="flex items-end gap-0.5 h-3.5">
-                    <span className="w-0.5 h-2 bg-emerald-400/80 rounded-full animate-pulse" />
-                    <span className="w-0.5 h-3.5 bg-emerald-400 rounded-full animate-pulse [animation-delay:150ms]" />
-                    <span className="w-0.5 h-2.5 bg-emerald-400/80 rounded-full animate-pulse [animation-delay:300ms]" />
+                    <span className="w-0.5 h-2 bg-emerald-500/80 dark:bg-emerald-400/80 rounded-full animate-pulse" />
+                    <span className="w-0.5 h-3.5 bg-emerald-500 dark:bg-emerald-400 rounded-full animate-pulse [animation-delay:150ms]" />
+                    <span className="w-0.5 h-2.5 bg-emerald-500/80 dark:bg-emerald-400/80 rounded-full animate-pulse [animation-delay:300ms]" />
                   </div>
                   <span>Listening to the {config.callerRoleLabel.toLowerCase()}...</span>
                 </motion.div>
@@ -1261,11 +1261,11 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                     transition={{ duration: 0.3 }}
                     className="space-y-1"
                   >
-                    <div className="flex items-center gap-2 text-xs text-slate-400">
+                    <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                       <span>Intent:</span>
-                      <span className="font-semibold text-white">{config.intentLabel}</span>
+                      <span className="font-semibold text-slate-900 dark:text-white">{config.intentLabel}</span>
                     </div>
-                    <p className="text-xs text-slate-400">{config.extractedHint}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">{config.extractedHint}</p>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -1279,9 +1279,9 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, height: 0 }}
                     transition={{ duration: 0.25 }}
-                    className="flex items-center gap-2.5 px-3.5 py-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-300"
+                    className="flex items-center gap-2.5 px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300"
                   >
-                    <Loader2 size={14} className="text-emerald-400 animate-spin shrink-0" />
+                    <Loader2 size={14} className="text-emerald-600 dark:text-emerald-400 animate-spin shrink-0" />
                     <span>{config.checkingLabel}</span>
                   </motion.div>
                 )}
@@ -1296,10 +1296,10 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.3 }}
-                    className="rounded-xl bg-slate-900/85 border border-slate-800 p-4 space-y-3"
+                    className="rounded-xl bg-slate-50 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-4 space-y-3"
                   >
-                    <div className="flex items-center gap-2 text-xs font-medium text-slate-300">
-                      <Calendar size={13} className="text-emerald-400 shrink-0" />
+                    <div className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+                      <Calendar size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <span>{config.slotsTitle}</span>
                     </div>
 
@@ -1313,10 +1313,10 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                             key={slot.id}
                             className={`flex items-center justify-between px-3 py-2.5 rounded-lg border text-xs transition-all duration-300 ${
                               isSelected
-                                ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-100'
+                                ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-400 dark:border-emerald-500/50 text-emerald-950 dark:text-emerald-100'
                                 : isUnavailable
-                                  ? 'bg-slate-950/60 border-slate-800/60 text-slate-500'
-                                  : 'bg-slate-950/80 border-slate-800 text-slate-200'
+                                  ? 'bg-slate-100/70 dark:bg-slate-950/60 border-slate-200/80 dark:border-slate-800/60 text-slate-400 dark:text-slate-500'
+                                  : 'bg-white dark:bg-slate-950/80 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200'
                             }`}
                           >
                             <div className="flex items-center gap-2 min-w-0">
@@ -1324,10 +1324,10 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                                 size={12}
                                 className={
                                   isSelected
-                                    ? 'text-emerald-400 shrink-0'
+                                    ? 'text-emerald-600 dark:text-emerald-400 shrink-0'
                                     : isUnavailable
-                                      ? 'text-slate-600 shrink-0'
-                                      : 'text-slate-400 shrink-0'
+                                      ? 'text-slate-400 dark:text-slate-600 shrink-0'
+                                      : 'text-slate-500 dark:text-slate-400 shrink-0'
                                 }
                               />
                               <span
@@ -1342,13 +1342,13 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                             <div className="flex items-center gap-1.5 shrink-0">
                               {isSelected ? (
                                 <>
-                                  <span className="text-[11px] font-semibold text-emerald-300">Selected</span>
-                                  <CheckCircle2 size={14} className="text-emerald-400" />
+                                  <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Selected</span>
+                                  <CheckCircle2 size={14} className="text-emerald-600 dark:text-emerald-400" />
                                 </>
                               ) : (
                                 <span
                                   className={`text-[11px] ${
-                                    isUnavailable ? 'text-slate-600' : 'text-slate-400'
+                                    isUnavailable ? 'text-slate-400 dark:text-slate-600' : 'text-slate-500 dark:text-slate-400'
                                   }`}
                                 >
                                   {slot.sublabel}
@@ -1371,21 +1371,21 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                    className="rounded-xl bg-slate-900/90 border border-emerald-500/30 p-4 space-y-3"
+                    className="rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-emerald-300 dark:border-emerald-500/30 p-4 space-y-3"
                   >
-                    <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                      <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+                    <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+                      <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <span>{config.confirmationTitle}</span>
                     </div>
 
-                    <div className="divide-y divide-slate-800/80 text-xs">
+                    <div className="divide-y divide-slate-200 dark:divide-slate-800/80 text-xs">
                       {config.confirmationFields.map((field) => (
                         <div
                           key={field.label}
                           className="py-2 first:pt-0 last:pb-0 flex items-baseline justify-between gap-4"
                         >
-                          <span className="text-slate-400 shrink-0">{field.label}</span>
-                          <span className="text-slate-100 font-medium text-right tabular-nums">
+                          <span className="text-slate-500 dark:text-slate-400 shrink-0">{field.label}</span>
+                          <span className="text-slate-900 dark:text-slate-100 font-medium text-right tabular-nums">
                             {field.value}
                           </span>
                         </div>
@@ -1410,9 +1410,9 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                         initial={{ opacity: 0, x: -6 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 0.28, delay: index * 0.14 }}
-                        className="flex items-center gap-2 text-xs text-slate-300"
+                        className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300"
                       >
-                        <Check size={14} className="text-emerald-400 shrink-0" />
+                        <Check size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                         <span>{action.label}</span>
                       </motion.div>
                     ))}
@@ -1423,9 +1423,9 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
           </div>
 
           {/* Bottom Section: Live Call Log */}
-          <div className="border-t border-slate-800/90 bg-slate-950/75 p-5 shrink-0">
+          <div className="border-t border-slate-200 dark:border-slate-800/90 bg-slate-50/90 dark:bg-slate-950/75 p-5 shrink-0">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-semibold tracking-[0.12em] uppercase text-slate-400">
+              <span className="text-[11px] font-semibold tracking-[0.12em] uppercase text-slate-500 dark:text-slate-400">
                 Call log
               </span>
               <span className="text-[11px] text-slate-500 tabular-nums">
@@ -1433,7 +1433,7 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
               </span>
             </div>
 
-            <div className="divide-y divide-slate-800/70">
+            <div className="divide-y divide-slate-200 dark:divide-slate-800/70">
               <AnimatePresence initial={false}>
                 {callLogRows.map((entry) => (
                   <motion.div
@@ -1444,13 +1444,13 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                     className={`py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3 ${
-                      entry.isCurrent ? 'text-white' : 'text-slate-300'
+                      entry.isCurrent ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         {entry.isCurrent && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0" />
                         )}
                         <span className="text-xs font-semibold truncate">{entry.caller}</span>
                       </div>
@@ -1460,7 +1460,7 @@ export const VoiceCallTranscriptPlayer: React.FC<{ project: Project }> = ({ proj
                     <div className="text-right shrink-0">
                       <span
                         className={`text-[11px] font-semibold block ${
-                          entry.isCurrent ? 'text-emerald-400' : 'text-slate-400'
+                          entry.isCurrent ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
                         }`}
                       >
                         {entry.status}

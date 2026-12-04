@@ -37,6 +37,15 @@ import {
 export const projects: Project[] = [
   // 1. Newest Flagship Projects (First Row in Grid)
   {
+    title: "Multimodal AI WhatsApp Support Agent",
+    description: "Production-ready WhatsApp support agent and ticket analytics pipeline handling text, voice notes, and screenshots in English and Roman Urdu with Google Gemini, dual-layer Airtable tracking, and automated error alerting.",
+    tags: ["n8n (Self-Hosted)", "WhatsApp Cloud API", "Google Gemini", "Airtable", "JavaScript"],
+    icon: "workflow",
+    link: "#",
+    category: "AI Agents & Automation",
+    previewImage: "/assets/whatsapp agent.png"
+  },
+  {
     title: "Automated Recruitment Ad Engine",
     description: "An end-to-end recruitment ad engine designed around candidate psychology: automated Airtable-to-n8n pipelines, 5-pillar emotional angle generation, production-ready VSL & feed scripts, and a self-improving Meta ad feedback loop.",
     tags: ["n8n Canvas", "Airtable", "OpenAI GPT-4o", "JavaScript", "Meta Graph API"],
@@ -46,15 +55,15 @@ export const projects: Project[] = [
     previewImage: "/assets/Recruiting Job Ads Automation Engine.png"
   },
   {
-    title: "24/7 Emergency Trade Dispatcher Agent",
-    description: "Acts as an urgent first-response triage operator across the GTA: prioritizes life & property safety with immediate shut-off instructions, locks in $99 CAD dispatch fee agreements, and commits emergency Cal.com technician bookings in under 2 seconds.",
-    tags: ["Retell AI", "Cal.com", "Twilio", "Deepgram Nova-2", "Voice AI", "n8n"],
+    title: "Inbound Dispatch Voice Agent",
+    description: "Automates inbound customer intake and scheduling triage for Austin home services (HVAC, Plumbing, Electrical), querying technician availability with 15-minute transit geo-fencing.",
+    tags: ["Retell AI", "Make.com", "TypeScript", "Google Calendar", "OSRM", "Val.town", "OpenStreetMap"],
     icon: "phone",
     link: "#",
     category: "Voice AI",
-    audioUrl: "/audio/emergency-trade-dispatcher.mp3",
-    audioDuration: "3:43",
-    audioSampleTitle: "Emergency Water Leak Triage & Dispatch (GTA)"
+    previewImage: "/assets/inbound dispatch voice agent.png",
+    audioDuration: "0:55",
+    audioSampleTitle: "Inbound HVAC & Plumbing Triage (Austin, TX)"
   },
   {
     title: "AI Booking Voice Receptionist for Restaurants",
@@ -97,14 +106,15 @@ export const projects: Project[] = [
 
   // 3. Established Voice AI & Industry Agents
   {
-    title: "Inbound Dispatch Voice Agent",
-    description: "Automates inbound customer intake and scheduling triage for Austin home services (HVAC, Plumbing, Electrical), querying technician availability with 15-minute transit geo-fencing.",
-    tags: ["Retell AI", "Make.com", "TypeScript", "Google Calendar", "OSRM", "Val.town", "OpenStreetMap"],
+    title: "24/7 Emergency Trade Dispatcher Agent",
+    description: "Acts as an urgent first-response triage operator across the GTA: prioritizes life & property safety with immediate shut-off instructions, locks in $99 CAD dispatch fee agreements, and commits emergency Cal.com technician bookings in under 2 seconds.",
+    tags: ["Retell AI", "Cal.com", "Twilio", "Deepgram Nova-2", "Voice AI", "n8n"],
     icon: "phone",
     link: "#",
     category: "Voice AI",
-    audioDuration: "0:55",
-    audioSampleTitle: "Inbound HVAC & Plumbing Triage (Austin, TX)"
+    audioUrl: "/audio/emergency-trade-dispatcher.mp3",
+    audioDuration: "3:43",
+    audioSampleTitle: "Emergency Water Leak Triage & Dispatch (GTA)"
   },
   {
     title: "Multilingual Real Estate Voice Agent",
@@ -284,6 +294,13 @@ const STAGE_FLOWS: Record<string, FlowStage[]> = {
     { phase: "Floorplan Check", log: "AIRTABLE: Checking restaurant layout & active floor grids...", visualType: "table-map", visualData: { table: "Table 4", size: 4, status: "checking" } },
     { phase: "Calendar Lock", log: "GOOGLE_CAL: Locking Table 4 reservation slot on GCal...", visualType: "calendar", visualData: { status: "locked", slot: "Tonight 19:30" } },
     { phase: "SMS Dispatched", log: "TWILIO: Booking receipt dispatched to guest smartphone.", visualType: "success", visualData: { title: "Table Reserved!", details: "Copenhagen Kitchen • Table 4 @ 19:30" } }
+  ],
+  "Multimodal AI WhatsApp Support Agent": [
+    { phase: "WA Webhook", log: "WHATSAPP_API: Inbound voice note + payment receipt screenshot received. Webhook deduplicated...", visualType: "voice-wave", visualData: { text: "Customer (Roman Urdu): Mera payment kat gaya hai, receipt bhej raha hoon...", side: "client" } },
+    { phase: "Gemini Vision", log: "GOOGLE_GEMINI: Transcribing audio & analyzing screenshot via multimodal vision + primary/fallback LLM routing...", visualType: "scraper", visualData: { target: "Gemini Multimodal", profile: "Voice + Receipt OCR (EN / Roman Urdu)" } },
+    { phase: "Session Stitch", log: "AIRTABLE: Stitching message into 24-hour Conversations thread & logging raw event to Logs table...", visualType: "buffer", visualData: { queues: ["Logs Table (Msg)", "Conversations (24h)", "JS Cleanup"] } },
+    { phase: "Root-Cause Tag", log: "JS_TAXONOMY: Classifying full thread against 14 categories & 100+ issue types -> Billing / Payment Not Reflected...", visualType: "score-wheel", visualData: { score: 99, label: "Billing · Payment Sync" } },
+    { phase: "Synced & Guarded", log: "ERROR_TRIGGER: Clean Roman Urdu reply dispatched on WhatsApp. Secondary Airtable incident monitor active.", visualType: "success", visualData: { title: "Resolved & Categorized", details: "EN/Roman Urdu Reply · Airtable Views Synced" } }
   ],
   "Automated Recruitment Ad Engine": [
     { phase: "Airtable Trigger", log: "AIRTABLE: Recruiter checked trigger checkbox. Unified webhook dispatched to n8n Switch router...", visualType: "crawler", visualData: { query: "Job Role: Senior Platform Engineer • 4 Relational Tables" } },

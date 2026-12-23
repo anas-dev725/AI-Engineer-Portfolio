@@ -11,6 +11,8 @@ export interface Project {
   audioDuration?: string;
   audioSampleTitle?: string;
   previewImage?: string;
+  videoUrl?: string;
+  posterUrl?: string;
 }
 
 export interface Experience {

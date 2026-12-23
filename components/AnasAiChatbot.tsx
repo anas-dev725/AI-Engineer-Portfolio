@@ -16,7 +16,7 @@ import {
   User,
   CheckCircle2
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 // Custom Friendly AI Assistant Avatar Component with Eye Tracking, Blinking & Winking
 interface AiAvatarProps {
@@ -167,14 +167,22 @@ interface ChatMessage {
 }
 
 export const AnasAiChatbot: React.FC = () => {
+  const location = useLocation();
+  const isCaseStudyRoute = location.pathname.startsWith('/project/');
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [inputMessage, setInputMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [showTooltip, setShowTooltip] = useState(true);
+  const [showTooltip, setShowTooltip] = useState(() => !isCaseStudyRoute);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [audioProgress, setAudioProgress] = useState(0);
+
+  useEffect(() => {
+    if (isCaseStudyRoute) {
+      setShowTooltip(false);
+    }
+  }, [isCaseStudyRoute]);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);

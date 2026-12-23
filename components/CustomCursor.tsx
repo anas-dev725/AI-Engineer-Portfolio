@@ -4,6 +4,7 @@ const CustomCursor: React.FC = () => {
   const cursorRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const [isHidden, setIsHidden] = useState(false);
+  const [hasMoved, setHasMoved] = useState(false);
   const [isPointer, setIsPointer] = useState(false);
 
   useEffect(() => {
@@ -13,6 +14,7 @@ const CustomCursor: React.FC = () => {
     let mouseY = 0;
 
     const onMouseMove = (e: MouseEvent) => {
+      setHasMoved(true);
       mouseX = e.clientX;
       mouseY = e.clientY;
 
@@ -79,14 +81,14 @@ const CustomCursor: React.FC = () => {
       {/* Main Cursor Dot */}
       <div
         ref={cursorRef}
-        className={`fixed pointer-events-none z-[9999] w-2 h-2 bg-indigo-500 rounded-full transition-opacity duration-300 will-change-transform ${isHidden ? 'opacity-0' : 'opacity-100'} ${isPointer ? 'scale-0' : 'scale-100'}`}
+        className={`fixed pointer-events-none z-[9999] w-2 h-2 bg-indigo-500 rounded-full transition-opacity duration-300 will-change-transform ${isHidden || !hasMoved ? 'opacity-0' : 'opacity-100'} ${isPointer ? 'scale-0' : 'scale-100'}`}
         style={{ left: 0, top: 0 }}
       />
         
       {/* Outer Ring */}
       <div 
         ref={ringRef}
-        className={`fixed pointer-events-none z-[9999] border border-indigo-500/50 rounded-full transition-all duration-300 ease-out will-change-transform ${isHidden ? 'opacity-0' : 'opacity-100'}
+        className={`fixed pointer-events-none z-[9999] border border-indigo-500/50 rounded-full transition-all duration-300 ease-out will-change-transform ${isHidden || !hasMoved ? 'opacity-0' : 'opacity-100'}
           ${isPointer ? 'w-12 h-12 bg-indigo-500/10 border-indigo-400' : 'w-8 h-8'}`}
         style={{ left: 0, top: 0 }}
       />

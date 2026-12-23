@@ -47,7 +47,9 @@ export const projects: Project[] = [
     icon: "workflow",
     link: "#",
     category: "AI Agents & Automation",
-    previewImage: "/assets/whatsapp agent.png"
+    previewImage: "/assets/whatsapp-agent-card.png",
+    posterUrl: "/assets/whatsapp%20agent%20preview.jpg",
+    videoUrl: "/assets/whatsapp%20agent%20preview%20video.mp4"
   },
   {
     title: "Automated Recruitment Ad Engine",
@@ -459,7 +461,7 @@ export const ProjectPreview: React.FC<{ project: Project }> = ({ project }) => {
   // If the project provides a custom preview image and hasn't failed, render it directly
   if (project.previewImage && !imgFailed) {
     return (
-      <div className="w-full h-[210px] bg-slate-950 relative overflow-hidden rounded-t-xl group/imgpreview">
+      <div className="w-full h-[210px] bg-slate-100 dark:bg-slate-950 relative overflow-hidden rounded-t-xl group/imgpreview">
         <img 
           src={project.previewImage} 
           alt={project.title} 
@@ -467,7 +469,6 @@ export const ProjectPreview: React.FC<{ project: Project }> = ({ project }) => {
           loading="lazy"
           onError={() => setImgFailed(true)}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent pointer-events-none" />
       </div>
     );
   }

@@ -23,6 +23,14 @@ interface LogoMatch {
 function getLogoMatch(rawName: string): LogoMatch {
   const n = rawName.toLowerCase();
 
+  // Languages explicitly referencing workflow tools (e.g., "JavaScript (Custom n8n Code Nodes)")
+  if (n.includes('javascript')) {
+    return {
+      src: 'https://cdn.simpleicons.org/javascript/F7DF1E',
+      tintBg: 'bg-amber-50 dark:bg-amber-400/10 border-amber-200/70 dark:border-amber-400/25'
+    };
+  }
+
   // Workflow & Automation
   if (n.includes('n8n')) {
     return {

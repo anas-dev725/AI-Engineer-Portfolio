@@ -26,7 +26,7 @@ const Footer: React.FC = () => {
         </div>
         
         <div className="text-slate-400 text-sm">
-          © {new Date().getFullYear()} All rights reserved.
+          © {new Date().getFullYear()} Muhammad Anas. All rights reserved.
         </div>
       </div>
     </footer>

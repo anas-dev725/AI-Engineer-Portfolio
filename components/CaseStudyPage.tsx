@@ -15,6 +15,10 @@ import {
   Activity, 
   TrendingUp, 
   Play, 
+  Pause,
+  Volume2,
+  VolumeX,
+  Minimize2,
   Code,
   Bot,
   Layers,
@@ -79,6 +83,199 @@ const ICON_MAP: Record<string, React.ComponentType<any>> = {
   ShieldCheck,
   BellRing,
   Filter
+};
+
+interface HeroAutoPlayVideoProps {
+  src: string;
+  poster?: string;
+}
+
+const HeroAutoPlayVideo: React.FC<HeroAutoPlayVideoProps> = ({ src, poster }) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const hasAutoPlayedRef = useRef(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+
+    hasAutoPlayedRef.current = false;
+    vid.defaultMuted = true;
+    vid.muted = true;
+    setIsMuted(true);
+    setProgress(0);
+
+    const tryPlay = () => {
+      if (hasAutoPlayedRef.current) return;
+      vid.muted = true;
+      const playPromise = vid.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            hasAutoPlayedRef.current = true;
+          })
+          .catch(() => {
+            // Browser blocked autoplay; user can still click to play
+          });
+      } else {
+        hasAutoPlayedRef.current = true;
+      }
+    };
+
+    tryPlay();
+
+    if (typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && !hasAutoPlayedRef.current) {
+            tryPlay();
+          }
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(vid);
+    return () => observer.disconnect();
+  }, [src]);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
+  const togglePlay = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    const vid = videoRef.current;
+    if (!vid) return;
+    hasAutoPlayedRef.current = true;
+    if (vid.paused) {
+      vid.play().catch(() => {});
+    } else {
+      vid.pause();
+    }
+  };
+
+  const toggleMute = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const vid = videoRef.current;
+    if (!vid) return;
+    const nextMuted = !vid.muted;
+    vid.muted = nextMuted;
+    setIsMuted(nextMuted);
+  };
+
+  const toggleFullscreen = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const container = containerRef.current;
+    const vid = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (!container) return;
+
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else if (container.requestFullscreen) {
+      container.requestFullscreen().catch(() => {});
+    } else if (vid?.webkitEnterFullscreen) {
+      vid.webkitEnterFullscreen();
+    }
+  };
+
+  const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    const vid = videoRef.current;
+    if (!vid || !vid.duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    vid.currentTime = ratio * vid.duration;
+    setProgress(ratio * 100);
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative w-full h-full bg-black group/video select-none"
+    >
+      <video
+        key={src}
+        ref={videoRef}
+        src={src}
+        poster={poster}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        onClick={() => togglePlay()}
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
+        onVolumeChange={(e) => setIsMuted(e.currentTarget.muted)}
+        onTimeUpdate={(e) => {
+          const v = e.currentTarget;
+          if (v.duration > 0) {
+            setProgress((v.currentTime / v.duration) * 100);
+          }
+        }}
+        className="w-full h-full object-contain bg-black cursor-pointer"
+      />
+
+      {/* Minimal Floating Corner Controls (no dark gradient scrim) */}
+      <div className="absolute bottom-3 right-3 z-10 flex items-center gap-1 px-1.5 py-1 rounded-full bg-slate-950/75 hover:bg-slate-950/90 backdrop-blur-md border border-white/15 shadow-lg transition-opacity duration-200 opacity-90 sm:opacity-75 sm:group-hover/video:opacity-100">
+        <button
+          type="button"
+          onClick={togglePlay}
+          aria-label={isPlaying ? 'Pause video' : 'Play video'}
+          className="w-7 h-7 rounded-full flex items-center justify-center text-white hover:bg-white/15 transition-colors cursor-pointer"
+        >
+          {isPlaying ? <Pause size={13} /> : <Play size={13} className="translate-x-[0.5px]" />}
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleMute}
+          aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+          className="w-7 h-7 rounded-full flex items-center justify-center text-white hover:bg-white/15 transition-colors cursor-pointer"
+        >
+          {isMuted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+          className="w-7 h-7 rounded-full flex items-center justify-center text-white hover:bg-white/15 transition-colors cursor-pointer"
+        >
+          {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+        </button>
+      </div>
+
+      {/* Subtle Scrubbable Progress Line along the bottom edge */}
+      <div
+        onClick={handleSeek}
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progress)}
+        aria-label="Video progress"
+        className="absolute bottom-0 inset-x-0 h-[3px] group-hover/video:h-[5px] bg-slate-900/15 hover:bg-slate-900/25 transition-all cursor-pointer z-10"
+      >
+        <div
+          className="h-full bg-indigo-500 transition-[width] duration-100 ease-linear"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+    </div>
+  );
 };
 
 interface FeatureItem {
@@ -1893,6 +2090,20 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
         : (project.previewImage ? [project.previewImage] : []));
   const safeIndex = activeScreenshotIndex < allScreenshots.length ? activeScreenshotIndex : 0;
   const screenshotCount = allScreenshots.length;
+  const heroMediaImage = project.posterUrl || project.previewImage || allScreenshots[0];
+
+  const handleGoToContact = (e?: React.MouseEvent) => {
+    if (e) e.preventDefault();
+    navigate('/');
+    setTimeout(() => {
+      const el = document.getElementById('contact');
+      if (el) {
+        const headerOffset = 80;
+        const offsetPosition = el.getBoundingClientRect().top + window.scrollY - headerOffset;
+        window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+      }
+    }, 120);
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-300">
@@ -1925,111 +2136,92 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
 
       <main className="flex-grow max-w-6xl w-full mx-auto px-4 py-8 sm:py-12">
         
-        {/* 3. HERO & METADATA SECTION */}
-        <section className="relative p-6 sm:p-12 bg-white dark:bg-gradient-to-b dark:from-[#090D16] dark:to-slate-950 border border-slate-200 dark:border-slate-900 rounded-3xl overflow-hidden mb-8 shadow-sm dark:shadow-2xl transition-colors">
-          <div className="absolute inset-0 bg-dot-pattern opacity-15 pointer-events-none"></div>
-          <div className="max-w-4xl relative z-10">
-            {/* Category Tag */}
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${themeColors.bg} ${themeColors.primary} text-xs font-bold uppercase tracking-wider mb-5 border ${themeColors.border} ${themeColors.glow}`}>
+        {/* 3. COMPACT CENTERED HERO + 16:9 MEDIA ABOVE THE FOLD */}
+        <section className="relative pt-4 sm:pt-6 pb-10 mb-10">
+          <div className="max-w-4xl mx-auto text-center">
+            {/* Category Pill */}
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${themeColors.bg} ${themeColors.primary} text-[11px] font-bold uppercase tracking-wider mb-5 border ${themeColors.border} ${themeColors.glow}`}>
               <Layers size={11} />
               {project.category}
             </span>
-            
-            {/* Title - Editable Inline */}
+
+            {/* Title */}
             {editMode ? (
-              <div className="mb-4">
+              <div className="mb-4 max-w-2xl mx-auto">
                 <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Project Name</label>
                 <input 
                   type="text"
                   value={project.title}
                   disabled
-                  className="w-full text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl p-2.5 focus:border-indigo-500 focus:outline-none"
+                  className="w-full text-center text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl p-2.5 focus:border-indigo-500 focus:outline-none"
                   title="Project name is defined in master config file"
                 />
               </div>
             ) : (
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4 leading-tight">
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4 leading-[1.12]">
                 {project.title}
               </h1>
             )}
-            
-            {/* Hook - Editable Inline */}
+
+            {/* 2-Line Summary */}
             {editMode ? (
-              <div className="mb-6">
-                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Aesthetic App Hook / Headline</label>
+              <div className="mb-6 max-w-2xl mx-auto">
+                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Project Summary</label>
                 <textarea 
                   value={details.hook}
                   onChange={(e) => saveField('hook', e.target.value)}
-                  className="w-full text-sm sm:text-base leading-relaxed text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-900 border border-indigo-300 dark:border-indigo-900/30 rounded-xl p-3 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-center text-sm sm:text-base leading-relaxed text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-900 border border-indigo-300 dark:border-indigo-900/30 rounded-xl p-3 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   rows={2}
                 />
               </div>
             ) : (
-              <p className="text-slate-600 dark:text-slate-300 text-base sm:text-xl leading-relaxed mb-6 font-medium">
+              <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed mb-7 max-w-2xl mx-auto line-clamp-2">
                 {details.hook}
               </p>
             )}
 
-            {/* Comprehensive Purpose of the Project Section */}
-            {details.purposeSummary && (
-              <div className="mb-8 p-5 sm:p-6 bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 rounded-2xl backdrop-blur-sm dark:shadow-inner transition-colors">
-                <div className="flex items-center gap-2 mb-3 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-bold uppercase tracking-wider">
-                  <ShieldAlert size={14} />
-                  <span>Purpose of the Project</span>
-                </div>
-                <div className="space-y-3 text-slate-700 dark:text-slate-200 text-sm sm:text-base leading-relaxed">
-                  {details.purposeSummary.split('\n\n').map((paragraph, idx) => (
-                    <p key={idx}>{paragraph}</p>
-                  ))}
-                </div>
-                {details.keyHighlights && details.keyHighlights.length > 0 && (
-                  <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800/80">
-                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
-                      Key Highlights &amp; Architecture
-                    </p>
-                    <ul className="space-y-2.5">
-                      {details.keyHighlights.map((highlight, idx) => {
-                        const colonIdx = highlight.indexOf(':');
-                        const hasLabel = colonIdx > 0 && colonIdx < 55;
-                        const label = hasLabel ? highlight.slice(0, colonIdx) : '';
-                        const body = hasLabel ? highlight.slice(colonIdx + 1).trim() : highlight;
+            {/* Inline CTA Row */}
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={handleGoToContact}
+                className={`inline-flex items-center gap-2 px-6 py-3 ${themeColors.btn} text-white font-bold rounded-xl text-sm shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer`}
+              >
+                <span>Build a Similar System</span>
+                <ArrowRight size={15} />
+              </button>
 
-                        return (
-                          <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                            <CheckCircle size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                            <span>
-                              {hasLabel ? (
-                                <>
-                                  <strong className="text-slate-900 dark:text-white font-semibold">{label}:</strong> {body}
-                                </>
-                              ) : (
-                                highlight
-                              )}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Launch / Live URLs */}
-            {project.link && project.link !== "#" && (
-              <div className="flex flex-wrap gap-4 items-center">
+              {project.link && project.link !== "#" && (
                 <a 
                   href={project.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`inline-flex items-center gap-2 px-5 py-2.5 ${themeColors.btn} text-white font-bold rounded-xl text-sm shadow-xl shadow-indigo-500/5 hover:shadow-indigo-500/15 transition-all transform hover:-translate-y-0.5`}
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-500/60 text-slate-800 dark:text-slate-200 font-semibold rounded-xl text-sm transition-all"
                 >
                   <span>Launch Live System</span>
                   <ExternalLink size={14} />
                 </a>
-              </div>
-            )}
+              )}
+            </div>
           </div>
+
+          {/* 16:9 Video Player (with clean fallback to preview image) */}
+          {(project.videoUrl || heroMediaImage) && (
+            <div className="mt-8 max-w-4xl mx-auto">
+              <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 shadow-2xl">
+                {project.videoUrl ? (
+                  <HeroAutoPlayVideo src={project.videoUrl} poster={heroMediaImage} />
+                ) : (
+                  <img
+                    src={heroMediaImage}
+                    alt={`${project.title} preview`}
+                    className="w-full h-full object-cover object-top cursor-zoom-in"
+                    onClick={() => allScreenshots.length > 0 && setIsLightboxOpen(true)}
+                  />
+                )}
+              </div>
+            </div>
+          )}
         </section>
 
         {/* VOICE CALL LIVE TRANSCRIPT & REAL-TIME AGENT EXECUTION */}
@@ -2048,230 +2240,6 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
             </div>
             
             <VoiceCallTranscriptPlayer project={project} />
-          </section>
-        )}
-
-        {/* 4. SYSTEM ARCHITECTURE & FULL PRODUCTION WORKFLOW CANVAS / DATABASE VIEW */}
-        {allScreenshots.length > 0 && (
-          <section className="bg-white dark:bg-slate-900/10 border border-slate-200 dark:border-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm dark:shadow-xl relative overflow-hidden mb-12 transition-colors">
-            <div className="absolute inset-0 bg-dot-pattern opacity-5 pointer-events-none"></div>
-
-            {/* Hidden file input for uploading Airtable & workflow screenshots */}
-            <input 
-              type="file" 
-              ref={fileInputRef} 
-              onChange={handleImageUpload} 
-              accept="image/*" 
-              multiple 
-              className="hidden" 
-            />
-
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6">
-              <div>
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block font-sans">
-                  Production Architecture & Database View
-                </span>
-                <h3 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5 font-sans">
-                  <Terminal size={18} className={themeColors.primary} />
-                  {project.title === "Automated Recruitment Ad Engine" 
-                    ? "Workflow Canvas & Database Architecture" 
-                    : project.title === "Multimodal AI WhatsApp Support Agent"
-                      ? "n8n Multimodal Workflow & Incident Alerting Architecture"
-                      : project.title === "Inbound Dispatch Voice Agent"
-                        ? "Inbound Dispatch & Transit Routing Architecture"
-                        : project.title === "Keystone AI"
-                          ? "Keystone AI Brokerage Workspace & CRM Interface"
-                          : project.title === "AI Booking Voice Receptionist for Restaurants"
-                            ? "Voice Pipeline & Reservation Workflow Gallery"
-                            : "Application Interface & Production Architecture"}
-                </h3>
-              </div>
-
-              <div className="flex items-center gap-3 flex-wrap">
-                <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-900 px-3.5 py-1.5 rounded-xl">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono font-bold uppercase tracking-wider">
-                    Production Live System
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              {/* Main Full-Visibility Screenshot Window with Carousel Navigation */}
-                <div className="rounded-2xl border border-slate-800/80 bg-[#060913] overflow-hidden shadow-2xl relative group">
-                  {/* Window Bar */}
-                  <div className="bg-slate-950/90 border-b border-slate-800/80 px-4 py-2.5 flex items-center justify-between">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block shrink-0"></span>
-                      <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block shrink-0"></span>
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block shrink-0"></span>
-                      <span className="ml-2 text-[11px] font-mono text-slate-400 font-semibold truncate max-w-xs sm:max-w-md">
-                        {decodeURIComponent(allScreenshots[safeIndex]?.split('/').pop() || project.title)}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      {/* Delete Current Screenshot Button - Only in Edit Mode */}
-                      {editMode && (
-                        <button
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleDeleteScreenshot(safeIndex, e);
-                          }}
-                          className="px-2.5 py-1 rounded bg-red-950/80 hover:bg-red-600 text-red-300 hover:text-white transition-all text-[10px] font-mono flex items-center gap-1.5 border border-red-800/80 hover:border-red-500 shadow-sm cursor-pointer"
-                          title="Delete current screenshot"
-                        >
-                          <Trash2 size={12} />
-                          <span>Delete Image</span>
-                        </button>
-                      )}
-
-                      {/* Carousel Status & Next Button in Header if multiple images */}
-                      {allScreenshots.length > 1 && (
-                        <div className="flex items-center gap-1.5 mr-2">
-                          <span className="text-[10px] font-mono text-slate-400 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded">
-                            {safeIndex + 1} / {allScreenshots.length}
-                          </span>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setActiveScreenshotIndex((prev) => (prev + 1) % allScreenshots.length);
-                            }}
-                            className="px-2.5 py-1 rounded bg-indigo-600/30 hover:bg-indigo-600 text-indigo-300 hover:text-white transition-all text-[10px] font-mono flex items-center gap-1 border border-indigo-500/40"
-                            title="Transition to next screenshot"
-                          >
-                            <span>Next Image</span>
-                            <ChevronRight size={12} />
-                          </button>
-                        </div>
-                      )}
-
-                      <button
-                        onClick={() => setIsLightboxOpen(true)}
-                        className="px-2 py-1 rounded bg-slate-900 text-slate-400 hover:text-white transition-colors text-[10px] font-mono flex items-center gap-1 border border-slate-800"
-                        title="View Fullscreen"
-                      >
-                        <Maximize2 size={12} />
-                        <span className="hidden sm:inline">Inspect Full Size</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Complete Full-Visibility Image with Left/Right Nav Arrows */}
-                  <div 
-                    className="w-full bg-[#04060C] flex items-center justify-center p-2 sm:p-4 relative cursor-zoom-in min-h-[300px]"
-                    onClick={() => setIsLightboxOpen(true)}
-                    title="Click to view in full resolution"
-                  >
-                    {/* Previous Image Arrow Button */}
-                    {allScreenshots.length > 1 && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveScreenshotIndex((prev) => (prev - 1 + allScreenshots.length) % allScreenshots.length);
-                        }}
-                        className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-slate-950/85 hover:bg-indigo-600 border border-slate-700 hover:border-indigo-400 text-white flex items-center justify-center shadow-xl transition-all duration-200 transform hover:scale-110 active:scale-95"
-                        title="Previous screenshot (←)"
-                      >
-                        <ChevronLeft size={20} />
-                      </button>
-                    )}
-
-                    {/* Next Image Arrow Button (Moves to the right side screenshot) */}
-                    {allScreenshots.length > 1 && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveScreenshotIndex((prev) => (prev + 1) % allScreenshots.length);
-                        }}
-                        className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-slate-950/85 hover:bg-indigo-600 border border-slate-700 hover:border-indigo-400 text-white flex items-center justify-center shadow-xl transition-all duration-200 transform hover:scale-110 active:scale-95"
-                        title="Next screenshot (→)"
-                      >
-                        <ChevronRight size={20} />
-                      </button>
-                    )}
-
-                    {/* Image with smooth fade-in transition */}
-                    <img 
-                      key={safeIndex}
-                      src={allScreenshots[safeIndex]} 
-                      alt={`${project.title} Screenshot ${safeIndex + 1}`} 
-                      className="w-full h-auto max-h-[850px] object-contain rounded-lg transition-transform duration-300 hover:scale-[1.005] animate-[fadeIn_0.3s_ease-in-out]"
-                    />
-                  </div>
-
-                  {/* Dot Indicators for Multi-Screenshot Switching */}
-                  {allScreenshots.length > 1 && (
-                    <div className="bg-slate-950/90 border-t border-slate-800/80 py-2.5 px-4 flex justify-center items-center gap-2">
-                      {allScreenshots.map((_, idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => setActiveScreenshotIndex(idx)}
-                          className={`h-2 rounded-full transition-all duration-300 ${
-                            idx === safeIndex 
-                              ? "w-7 bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.6)]" 
-                              : "w-2 bg-slate-700 hover:bg-slate-500"
-                          }`}
-                          title={`Jump to view ${idx + 1}`}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* Multi-Screenshot Thumbnails & Switcher Row */}
-                {allScreenshots.length > 1 && (
-                  <div className="mt-4 flex items-center gap-3 overflow-x-auto pb-2">
-                    {allScreenshots.map((src, idx) => (
-                      <div key={idx} className="relative group/thumb shrink-0">
-                        <button
-                          onClick={() => setActiveScreenshotIndex(idx)}
-                          className={`relative rounded-xl overflow-hidden border-2 transition-all block w-32 h-20 bg-slate-950 text-left ${
-                            idx === safeIndex 
-                              ? "border-indigo-500 shadow-lg scale-105" 
-                              : "border-slate-800 opacity-60 hover:opacity-100"
-                          }`}
-                        >
-                          <img src={src} alt={`Thumbnail ${idx + 1}`} className="w-full h-14 object-cover object-top" />
-                          <div className="bg-slate-950/95 text-[9px] text-slate-300 px-2 py-1 truncate font-mono flex items-center justify-between">
-                            <span>
-                              {src.toLowerCase().includes('performance')
-                                ? "Ad Performance"
-                                : src.toLowerCase().includes('script')
-                                  ? "Ad Scripts"
-                                  : src.toLowerCase().includes('recruiting') || src.toLowerCase().includes('canvas') || idx === 0
-                                    ? "n8n Canvas"
-                                    : src.toLowerCase().includes('airtable')
-                                      ? "Airtable Base"
-                                      : `View ${idx + 1}`}
-                            </span>
-                            {idx === safeIndex && (
-                              <span className="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
-                            )}
-                          </div>
-                        </button>
-                        {/* Delete button on thumbnail - Only in Edit Mode */}
-                        {editMode && (
-                          <button
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              handleDeleteScreenshot(idx, e);
-                            }}
-                            className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center opacity-85 hover:opacity-100 group-hover/thumb:opacity-100 transition-opacity shadow-md z-10 border border-slate-900 cursor-pointer"
-                            title="Delete this screenshot"
-                          >
-                            <X size={10} />
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
           </section>
         )}
 
@@ -2334,19 +2302,12 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
 
         {/* 6. BUSINESS IMPACT: BEFORE VS. AFTER ANALYSIS */}
         <section className="bg-white dark:bg-[#090D16]/40 border border-slate-200 dark:border-slate-900 rounded-3xl p-6 sm:p-8 mb-12 shadow-sm dark:shadow-xl transition-colors">
-          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block font-sans">Key Changes & Benefits</span>
-              <h3 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5 font-sans">
-                <TrendingUp size={16} className={themeColors.primary} />
-                The Real Difference: Before vs. After
-              </h3>
-            </div>
-            <div className="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
-              <span className="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-900">
-                Category: <span className={themeColors.primary}>{project.category}</span>
-              </span>
-            </div>
+          <div className="mb-6">
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block font-sans">Key Changes & Benefits</span>
+            <h3 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5 font-sans">
+              <TrendingUp size={16} className={themeColors.primary} />
+              The Real Difference: Before vs. After
+            </h3>
           </div>
 
           {editMode ? (
@@ -2490,7 +2451,6 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
                           <span className={`text-sm font-extrabold tracking-tight ${themeColors.primary} block font-sans`}>
                             {item.impact}
                           </span>
-                          <span className="text-[9px] font-bold text-slate-500 uppercase tracking-wider block mt-0.5 font-sans">Improvement</span>
                         </div>
                       </div>
                     </div>
@@ -2587,196 +2547,221 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
           </div>
         </section>
 
-        {/* 5. APP FEATURES LIST & CAPABILITIES DIRECTORY */}
-        <section className="bg-white dark:bg-slate-900/20 border border-slate-200 dark:border-slate-900 rounded-3xl p-6 sm:p-8 mb-12 shadow-sm dark:shadow-xl transition-colors">
-          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6 pb-4 border-b border-slate-200 dark:border-slate-900/60">
-            <div>
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Functional Specifications</span>
-              <h3 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5">
-                <Layers size={16} className={themeColors.primary} />
-                Feature Directory & Capabilities
-              </h3>
-            </div>
-            
-            {editMode && (
-              <button
-                onClick={() => setIsCreatingFeature(!isCreatingFeature)}
-                className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-md self-start"
-              >
-                {isCreatingFeature ? <X size={14} /> : <Plus size={14} />}
-                <span>{isCreatingFeature ? "Close Creator" : "Add Custom Feature"}</span>
-              </button>
-            )}
-          </div>
+        {/* 7.5. SYSTEM ARCHITECTURE & FULL PRODUCTION WORKFLOW CANVAS / DATABASE VIEW */}
+        {allScreenshots.length > 0 && (
+          <section className="bg-white dark:bg-slate-900/10 border border-slate-200 dark:border-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm dark:shadow-xl relative overflow-hidden mb-12 transition-colors">
+            <div className="absolute inset-0 bg-dot-pattern opacity-5 pointer-events-none"></div>
 
-          {/* FEATURE CREATOR CARD (Inline) */}
-          {editMode && isCreatingFeature && (
-            <div className="bg-slate-950 border-2 border-indigo-500/50 rounded-2xl p-5 mb-6 space-y-4 animate-fade-in">
-              <h4 className="text-xs font-bold text-indigo-400 uppercase font-mono tracking-widest">Create New Feature Card</h4>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[9px] text-slate-500 uppercase font-bold mb-1">Feature Name/Title</label>
-                  <input 
-                    type="text"
-                    value={newFeatureTitle}
-                    onChange={(e) => setNewFeatureTitle(e.target.value)}
-                    placeholder="e.g. Outbound Twilio Pipeline"
-                    className="w-full text-xs bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-indigo-500"
+            {/* Hidden file input for uploading Airtable & workflow screenshots */}
+            <input 
+              type="file" 
+              ref={fileInputRef} 
+              onChange={handleImageUpload} 
+              accept="image/*" 
+              multiple 
+              className="hidden" 
+            />
+
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6">
+              <div>
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block font-sans">
+                  Production Architecture & Database View
+                </span>
+                <h3 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5 font-sans">
+                  <Terminal size={18} className={themeColors.primary} />
+                  {project.title === "Automated Recruitment Ad Engine" 
+                    ? "Workflow Canvas & Database Architecture" 
+                    : project.title === "Multimodal AI WhatsApp Support Agent"
+                      ? "n8n Multimodal Workflow & Incident Alerting Architecture"
+                      : project.title === "Inbound Dispatch Voice Agent"
+                        ? "Inbound Dispatch & Transit Routing Architecture"
+                        : project.title === "Keystone AI"
+                          ? "Keystone AI Brokerage Workspace & CRM Interface"
+                          : project.title === "AI Booking Voice Receptionist for Restaurants"
+                            ? "Voice Pipeline & Reservation Workflow Gallery"
+                            : "Application Interface & Production Architecture"}
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-3 flex-wrap">
+                <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-900 px-3.5 py-1.5 rounded-xl">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono font-bold uppercase tracking-wider">
+                    Production Live System
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              {/* Main Full-Visibility Screenshot Window with Carousel Navigation */}
+              <div className="rounded-2xl border border-slate-800/80 bg-[#060913] overflow-hidden shadow-2xl relative group">
+                {/* Window Bar */}
+                <div className="bg-slate-950/90 border-b border-slate-800/80 px-4 py-2.5 flex items-center justify-between">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block shrink-0"></span>
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block shrink-0"></span>
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block shrink-0"></span>
+                    <span className="ml-2 text-[11px] font-mono text-slate-400 font-semibold truncate max-w-xs sm:max-w-md">
+                      {decodeURIComponent(allScreenshots[safeIndex]?.split('/').pop() || project.title)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    {editMode && (
+                      <button
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleDeleteScreenshot(safeIndex, e);
+                        }}
+                        className="px-2.5 py-1 rounded bg-red-950/80 hover:bg-red-600 text-red-300 hover:text-white transition-all text-[10px] font-mono flex items-center gap-1.5 border border-red-800/80 hover:border-red-500 shadow-sm cursor-pointer"
+                        title="Delete current screenshot"
+                      >
+                        <Trash2 size={12} />
+                        <span>Delete Image</span>
+                      </button>
+                    )}
+
+                    {allScreenshots.length > 1 && (
+                      <div className="flex items-center gap-1.5 mr-2">
+                        <span className="text-[10px] font-mono text-slate-400 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded">
+                          {safeIndex + 1} / {allScreenshots.length}
+                        </span>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveScreenshotIndex((prev) => (prev + 1) % allScreenshots.length);
+                          }}
+                          className="px-2.5 py-1 rounded bg-indigo-600/30 hover:bg-indigo-600 text-indigo-300 hover:text-white transition-all text-[10px] font-mono flex items-center gap-1 border border-indigo-500/40"
+                          title="Transition to next screenshot"
+                        >
+                          <span>Next Image</span>
+                          <ChevronRight size={12} />
+                        </button>
+                      </div>
+                    )}
+
+                    <button
+                      onClick={() => setIsLightboxOpen(true)}
+                      className="px-2 py-1 rounded bg-slate-900 text-slate-400 hover:text-white transition-colors text-[10px] font-mono flex items-center gap-1 border border-slate-800 cursor-pointer"
+                      title="View Fullscreen"
+                    >
+                      <Maximize2 size={12} />
+                      <span className="hidden sm:inline">Inspect Full Size</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Complete Full-Visibility Image with Left/Right Nav Arrows */}
+                <div 
+                  className="w-full bg-[#04060C] flex items-center justify-center p-2 sm:p-4 relative cursor-zoom-in min-h-[300px]"
+                  onClick={() => setIsLightboxOpen(true)}
+                  title="Click to view in full resolution"
+                >
+                  {allScreenshots.length > 1 && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveScreenshotIndex((prev) => (prev - 1 + allScreenshots.length) % allScreenshots.length);
+                      }}
+                      className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-slate-950/85 hover:bg-indigo-600 border border-slate-700 hover:border-indigo-400 text-white flex items-center justify-center shadow-xl transition-all duration-200 transform hover:scale-110 active:scale-95"
+                      title="Previous screenshot (←)"
+                    >
+                      <ChevronLeft size={20} />
+                    </button>
+                  )}
+
+                  {allScreenshots.length > 1 && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveScreenshotIndex((prev) => (prev + 1) % allScreenshots.length);
+                      }}
+                      className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-slate-950/85 hover:bg-indigo-600 border border-slate-700 hover:border-indigo-400 text-white flex items-center justify-center shadow-xl transition-all duration-200 transform hover:scale-110 active:scale-95"
+                      title="Next screenshot (→)"
+                    >
+                      <ChevronRight size={20} />
+                    </button>
+                  )}
+
+                  <img 
+                    key={safeIndex}
+                    src={allScreenshots[safeIndex]} 
+                    alt={`${project.title} Screenshot ${safeIndex + 1}`} 
+                    className="w-full h-auto max-h-[850px] object-contain rounded-lg transition-transform duration-300 hover:scale-[1.005] animate-[fadeIn_0.3s_ease-in-out]"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[9px] text-slate-500 uppercase font-bold mb-1">Aesthetic Icon Representation</label>
-                  <select 
-                    value={newFeatureIcon}
-                    onChange={(e) => setNewFeatureIcon(e.target.value)}
-                    className="w-full text-xs bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-indigo-500 font-mono"
-                  >
-                    {Object.keys(ICON_MAP).map(key => (
-                      <option key={key} value={key}>{key}</option>
+                {allScreenshots.length > 1 && (
+                  <div className="bg-slate-950/90 border-t border-slate-800/80 py-2.5 px-4 flex justify-center items-center gap-2">
+                    {allScreenshots.map((_, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => setActiveScreenshotIndex(idx)}
+                        className={`h-2 rounded-full transition-all duration-300 ${
+                          idx === safeIndex 
+                            ? "w-7 bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.6)]" 
+                            : "w-2 bg-slate-700 hover:bg-slate-500"
+                        }`}
+                        title={`Jump to view ${idx + 1}`}
+                      />
                     ))}
-                  </select>
-                </div>
+                  </div>
+                )}
               </div>
 
-              <div>
-                <label className="block text-[9px] text-slate-500 uppercase font-bold mb-1">Feature Scope/Description</label>
-                <textarea 
-                  value={newFeatureDesc}
-                  onChange={(e) => setNewFeatureDesc(e.target.value)}
-                  placeholder="Describe how this feature functions and helps the business workflow."
-                  className="w-full text-xs bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-indigo-500"
-                  rows={2}
-                />
-              </div>
-
-              <div className="flex gap-2.5 justify-end">
-                <button
-                  onClick={() => setIsCreatingFeature(false)}
-                  className="px-4 py-2 text-slate-400 hover:text-white text-xs font-bold font-mono"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleCreateFeature}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl font-mono shadow-lg shadow-indigo-500/20"
-                >
-                  Save Feature Card
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* GRID OF CARDS */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {details.features.map((feat, idx) => {
-              const IconComp = ICON_MAP[feat.iconName] || Cpu;
-              const isEditingThis = editingFeatureIndex === idx;
-
-              return (
-                <div 
-                  key={idx} 
-                  className={`border rounded-2xl p-6 transition-all duration-200 flex flex-col ${
-                    isEditingThis 
-                      ? 'bg-white dark:bg-slate-950 border-indigo-500/60 shadow-[0_0_15px_rgba(99,102,241,0.15)]' 
-                      : 'bg-slate-50/80 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800/80 hover:border-indigo-300 dark:hover:border-slate-700 hover:bg-white dark:hover:bg-slate-950/90'
-                  } relative group/card`}
-                >
-                  
-                  {/* EDITING CARD FORM INLINE */}
-                  {editMode && isEditingThis ? (
-                    <div className="space-y-3 font-mono text-[10px]">
-                      <div>
-                        <label className="block text-[7.5px] text-slate-500 uppercase">Title</label>
-                        <input 
-                          type="text"
-                          value={editFeatureTitle}
-                          onChange={(e) => setEditFeatureTitle(e.target.value)}
-                          className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded p-1 text-slate-900 dark:text-white"
-                        />
-                      </div>
-                      
-                      <div>
-                        <label className="block text-[7.5px] text-slate-500 uppercase">Icon</label>
-                        <select 
-                          value={editFeatureIcon}
-                          onChange={(e) => setEditFeatureIcon(e.target.value)}
-                          className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded p-1 text-slate-800 dark:text-slate-200"
-                        >
-                          {Object.keys(ICON_MAP).map(key => (
-                            <option key={key} value={key}>{key}</option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-[7.5px] text-slate-500 uppercase">Description</label>
-                        <textarea 
-                          value={editFeatureDesc}
-                          onChange={(e) => setEditFeatureDesc(e.target.value)}
-                          className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded p-1 text-slate-700 dark:text-slate-300"
-                          rows={3}
-                        />
-                      </div>
-
-                      <div className="flex gap-1.5 justify-end pt-2">
-                        <button 
-                          onClick={() => setEditingFeatureIndex(null)}
-                          className="px-2 py-1 bg-slate-200 dark:bg-slate-900 text-slate-600 dark:text-slate-400 rounded hover:text-slate-900 dark:hover:text-white"
-                        >
-                          Cancel
-                        </button>
-                        <button 
-                          onClick={() => handleSaveFeatureEdit(idx)}
-                          className="px-2 py-1 bg-indigo-600 text-white rounded hover:bg-indigo-500"
-                        >
-                          Save
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      {/* Standard Render */}
-                      <div className="flex justify-between items-start mb-4">
-                        <div className={`w-10 h-10 rounded-xl ${themeColors.bg} border ${themeColors.border} ${themeColors.primary} flex items-center justify-center shrink-0`}>
-                          <IconComp size={18} />
+              {allScreenshots.length > 1 && (
+                <div className="mt-4 flex items-center gap-3 overflow-x-auto pb-2">
+                  {allScreenshots.map((src, idx) => (
+                    <div key={idx} className="relative group/thumb shrink-0">
+                      <button
+                        onClick={() => setActiveScreenshotIndex(idx)}
+                        className={`relative rounded-xl overflow-hidden border-2 transition-all block w-32 h-20 bg-slate-950 text-left ${
+                          idx === safeIndex 
+                            ? "border-indigo-500 shadow-lg scale-105" 
+                            : "border-slate-800 opacity-60 hover:opacity-100"
+                        }`}
+                      >
+                        <img src={src} alt={`Thumbnail ${idx + 1}`} className="w-full h-14 object-cover object-top" />
+                        <div className="bg-slate-950/95 text-[9px] text-slate-300 px-2 py-1 truncate font-mono flex items-center justify-between">
+                          <span>
+                            {src.toLowerCase().includes('performance')
+                              ? "Ad Performance"
+                              : src.toLowerCase().includes('script')
+                                ? "Ad Scripts"
+                                : src.toLowerCase().includes('recruiting') || src.toLowerCase().includes('canvas') || idx === 0
+                                  ? "n8n Canvas"
+                                  : src.toLowerCase().includes('airtable')
+                                    ? "Airtable Base"
+                                    : `View ${idx + 1}`}
+                          </span>
+                          {idx === safeIndex && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+                          )}
                         </div>
-
-                        {/* Edit & Delete hover controls */}
-                        {editMode && (
-                          <div className="flex gap-1 opacity-0 group-hover/card:opacity-100 transition-opacity">
-                            <button
-                              onClick={() => handleStartEditFeature(idx, feat)}
-                              className="w-7 h-7 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center border border-slate-200 dark:border-slate-800 transition-colors"
-                              title="Edit Feature"
-                            >
-                              <Edit2 size={12} />
-                            </button>
-                            <button
-                              onClick={() => handleDeleteFeature(idx)}
-                              className="w-7 h-7 bg-slate-100 dark:bg-slate-900 hover:bg-red-600 dark:hover:bg-red-900 rounded-lg text-slate-500 dark:text-slate-400 hover:text-white flex items-center justify-center border border-slate-200 dark:border-slate-800 transition-colors"
-                              title="Delete Feature"
-                            >
-                              <Trash2 size={12} />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                      
-                      <h4 className="text-[15px] font-bold text-slate-900 dark:text-white tracking-tight leading-snug mb-2 font-sans">
-                        {feat.title}
-                      </h4>
-                      <p className="text-slate-600 dark:text-slate-300 text-[13px] leading-relaxed font-sans">
-                        {feat.desc}
-                      </p>
-                    </>
-                  )}
+                      </button>
+                      {editMode && (
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleDeleteScreenshot(idx, e);
+                          }}
+                          className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center opacity-85 hover:opacity-100 group-hover/thumb:opacity-100 transition-opacity shadow-md z-10 border border-slate-900 cursor-pointer"
+                          title="Delete this screenshot"
+                        >
+                          <X size={10} />
+                        </button>
+                      )}
+                    </div>
+                  ))}
                 </div>
-              );
-            })}
-          </div>
-        </section>
+              )}
+            </div>
+          </section>
+        )}
 
         {/* 6. TECHNICAL STACK ARCHITECTURE */}
         <section className="bg-white dark:bg-slate-900/20 border border-slate-200 dark:border-slate-900 rounded-3xl p-6 sm:p-8 mb-12 shadow-sm dark:shadow-xl transition-colors">
@@ -2788,74 +2773,109 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {details.techStackDetailed.map((tech, idx) => (
-              <div key={idx} className="bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 flex flex-col justify-between hover:border-indigo-300 dark:hover:border-slate-700 transition-all">
-                <div>
-                  <div className="flex flex-wrap justify-between items-center gap-3 mb-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <TechStackLogo name={tech.name} darkMode={darkMode} />
-                      <span className="text-sm font-bold text-slate-900 dark:text-white font-sans tracking-tight">
-                        {tech.name}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {details.techStackDetailed.map((tech, idx) => {
+              const isOddLast =
+                details.techStackDetailed.length % 2 === 1 &&
+                idx === details.techStackDetailed.length - 1;
+
+              return (
+                <div
+                  key={idx}
+                  className={`bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 flex flex-col justify-between hover:border-indigo-300 dark:hover:border-slate-700 transition-all ${
+                    isOddLast ? 'md:col-span-2' : ''
+                  }`}
+                >
+                  <div>
+                    <div className="flex flex-wrap sm:flex-nowrap justify-between items-center gap-3 mb-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <TechStackLogo name={tech.name} darkMode={darkMode} />
+                        <span className="text-sm font-bold text-slate-900 dark:text-white font-sans tracking-tight truncate">
+                          {tech.name}
+                        </span>
+                      </div>
+                      <span className="text-[10px] bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-800 font-semibold uppercase tracking-wider font-sans shrink-0 whitespace-nowrap">
+                        {tech.category}
                       </span>
                     </div>
-                    <span className="text-[10px] bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 px-2.5 py-0.5 rounded-md border border-slate-200 dark:border-slate-800 font-semibold uppercase tracking-wider font-sans shrink-0">
-                      {tech.category}
-                    </span>
+                    {editMode ? (
+                      <textarea 
+                        value={tech.description}
+                        onChange={(e) => {
+                          const newTech = [...details.techStackDetailed];
+                          newTech[idx].description = e.target.value;
+                          saveField('techStackDetailed', newTech);
+                        }}
+                        className="w-full text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded p-2 font-sans"
+                        rows={2}
+                      />
+                    ) : (
+                      <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-[13px] leading-relaxed font-sans">
+                        {tech.description}
+                      </p>
+                    )}
                   </div>
-                  {editMode ? (
-                    <textarea 
-                      value={tech.description}
-                      onChange={(e) => {
-                        const newTech = [...details.techStackDetailed];
-                        newTech[idx].description = e.target.value;
-                        saveField('techStackDetailed', newTech);
-                      }}
-                      className="w-full text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded p-2 font-sans"
-                      rows={2}
-                    />
-                  ) : (
-                    <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-[13px] leading-relaxed font-sans">
-                      {tech.description}
-                    </p>
-                  )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 
-        {/* 7. RELATED SYSTEMS / DISCOVER NEXT */}
-        {related.length > 0 && (
-          <section className="mt-16 p-6 sm:p-10 bg-white dark:bg-gradient-to-t dark:from-slate-950 dark:via-[#060A12] dark:to-slate-950 border border-slate-200 dark:border-slate-900 rounded-3xl shadow-sm dark:shadow-none transition-colors">
-            <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-6 uppercase tracking-wider font-mono">Discover other {project.category} solutions</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {related.map((p, idx) => (
-                <Link 
-                  key={idx}
-                  to={`/project/${slugify(p.title)}`}
-                  className="bg-slate-50/70 dark:bg-slate-950/40 hover:bg-white dark:hover:bg-slate-950 border border-slate-200 dark:border-slate-900 hover:border-indigo-300 dark:hover:border-indigo-500/30 rounded-2xl p-6 cursor-pointer transition-all group block shadow-sm dark:shadow-md"
-                >
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors mb-2 font-sans">
-                    {p.title}
-                  </h4>
-                  <p className="text-slate-600 dark:text-slate-400 text-xs line-clamp-2 leading-relaxed mb-4 font-sans">
-                    {p.description}
-                  </p>
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider font-mono">
-                    <span>Explore System Study</span>
-                    <ArrowRight size={12} className="transform group-hover:translate-x-1 transition-transform" />
-                  </span>
-                </Link>
-              ))}
+        {/* 7. CONVERSION CTA & RELATED SYSTEMS */}
+        <section className="mt-16 p-6 sm:p-10 bg-white dark:bg-gradient-to-t dark:from-slate-950 dark:via-[#060A12] dark:to-slate-950 border border-slate-200 dark:border-slate-900 rounded-3xl shadow-sm dark:shadow-none transition-colors space-y-8">
+          {/* Conversion CTA Banner */}
+          <div className="rounded-2xl border border-indigo-200 dark:border-indigo-500/25 bg-indigo-50/70 dark:bg-indigo-950/25 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div>
+              <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                Want a system like this?
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-xl">
+                Let's map out an automation or AI agent tailored to your workflow, tools, and response targets.
+              </p>
             </div>
-          </section>
-        )}
+            <button
+              type="button"
+              onClick={handleGoToContact}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/20 hover:shadow-indigo-600/40 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>Book a Call</span>
+              <ArrowRight size={15} />
+            </button>
+          </div>
+
+          {related.length > 0 && (
+            <div>
+              <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-5 uppercase tracking-wider font-mono">
+                Discover other {project.category} solutions
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {related.map((p, idx) => (
+                  <Link 
+                    key={idx}
+                    to={`/project/${slugify(p.title)}`}
+                    className="bg-slate-50/70 dark:bg-slate-950/40 hover:bg-white dark:hover:bg-slate-950 border border-slate-200 dark:border-slate-900 hover:border-indigo-300 dark:hover:border-indigo-500/30 rounded-2xl p-6 cursor-pointer transition-all group block shadow-sm dark:shadow-md"
+                  >
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors mb-2 font-sans">
+                      {p.title}
+                    </h4>
+                    <p className="text-slate-600 dark:text-slate-400 text-xs line-clamp-2 leading-relaxed mb-4 font-sans">
+                      {p.description}
+                    </p>
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider font-mono">
+                      <span>Explore System Study</span>
+                      <ArrowRight size={12} className="transform group-hover:translate-x-1 transition-transform" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
       </main>
 
       {/* 8. FOOTER FOOTNOTE */}
       <footer className="py-12 bg-slate-50 dark:bg-slate-950 text-center text-xs text-slate-500 dark:text-slate-600 border-t border-slate-200 dark:border-slate-900/60 font-mono transition-colors">
-        Anas Mobin AI Systems Portfolio © 2026. Built with absolute precision.
+        © {new Date().getFullYear()} Muhammad Anas. All rights reserved.
       </footer>
 
       {/* Lightbox Modal for Full Resolution Screenshot Inspection */}

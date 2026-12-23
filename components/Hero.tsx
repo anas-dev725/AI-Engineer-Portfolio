@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bot, Database, ArrowUpRight, Phone, Mic, FileText } from 'lucide-react';
+import { Bot, Database, ArrowUpRight, Phone, Mic, FileText, Calendar } from 'lucide-react';
 
 const Hero: React.FC = () => {
   const [imgSrc, setImgSrc] = useState("/assets/hero asset 16.png");
@@ -31,7 +31,7 @@ const Hero: React.FC = () => {
   return (
     <section 
       id="hero" 
-      className="relative min-h-screen flex flex-col justify-center overflow-hidden pt-24 sm:pt-28 pb-12 sm:pb-16 bg-slate-50 dark:bg-[#030303] text-slate-900 dark:text-white transition-colors duration-300"
+      className="relative lg:min-h-screen flex flex-col justify-start lg:justify-center overflow-hidden pt-24 sm:pt-28 pb-10 sm:pb-16 bg-slate-50 dark:bg-[#030303] text-slate-900 dark:text-white transition-colors duration-300"
     >
       {/* Sleek cybernetic grid system */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.03)_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none"></div>
@@ -82,11 +82,21 @@ const Hero: React.FC = () => {
               </button>
 
               <a
+                href="https://calendly.com/anasmobin0/30min"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex sm:hidden items-center gap-2 px-5 py-4 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-indigo-500 text-slate-800 dark:text-slate-200 rounded-xl font-bold transition-all duration-300 text-sm shadow-sm"
+              >
+                <Calendar size={16} className="text-indigo-600 dark:text-indigo-400" />
+                <span>Book a Call</span>
+              </a>
+
+              <a
                 href="/Muhammad-Anas-AI-Automation-Engineer.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 download="Muhammad-Anas-AI-Automation-Engineer.pdf"
-                className="inline-flex items-center gap-2 px-6 py-4 bg-transparent border border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 hover:bg-slate-100 dark:hover:bg-slate-800/60 text-slate-800 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-xl font-bold transition-all duration-300 text-sm shadow-sm"
+                className="hidden sm:inline-flex items-center gap-2 px-6 py-4 bg-transparent border border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 hover:bg-slate-100 dark:hover:bg-slate-800/60 text-slate-800 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-xl font-bold transition-all duration-300 text-sm shadow-sm"
               >
                 <FileText size={16} className="text-indigo-600 dark:text-indigo-400" />
                 <span>Resume / CV</span>
@@ -95,8 +105,8 @@ const Hero: React.FC = () => {
 
             {/* Subtle Credibility Strip */}
             <div className="mt-8 lg:mt-10 flex flex-col items-start gap-2 w-full overflow-hidden group">
-              <span className="text-[12px] tracking-[0.2em] text-slate-500 dark:text-slate-400 font-semibold uppercase opacity-70 dark:opacity-60 group-hover:opacity-95 dark:group-hover:opacity-85 transition-opacity duration-300">BUILDING WITH</span>
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-2.5 sm:gap-x-3.5 gap-y-1 text-[13px] sm:text-sm text-slate-700 dark:text-slate-300 font-medium sm:whitespace-nowrap opacity-90 dark:opacity-80 group-hover:opacity-100 dark:group-hover:opacity-100 transition-opacity duration-300">
+              <span className="text-[11px] sm:text-[12px] tracking-[0.2em] text-slate-500 dark:text-slate-400 font-semibold uppercase opacity-70 dark:opacity-60 group-hover:opacity-95 dark:group-hover:opacity-85 transition-opacity duration-300">BUILDING WITH</span>
+              <div className="flex flex-nowrap items-center gap-x-1.5 sm:gap-x-3.5 text-[11px] sm:text-sm text-slate-700 dark:text-slate-300 font-medium whitespace-nowrap opacity-90 dark:opacity-80 group-hover:opacity-100 dark:group-hover:opacity-100 transition-opacity duration-300">
                 <span>Claude</span>
                 <span className="text-slate-300 dark:text-slate-700 select-none">•</span>
                 <span>n8n</span>

@@ -50,6 +50,7 @@ import {
   ShieldAlert,
   Sparkles,
   MessageSquare,
+  MessageCircle,
   ShieldCheck,
   BellRing,
   Filter,
@@ -98,6 +99,7 @@ const HeroAutoPlayVideo: React.FC<HeroAutoPlayVideoProps> = ({ src, poster }) =>
   const [isMuted, setIsMuted] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     const vid = videoRef.current;
@@ -108,6 +110,7 @@ const HeroAutoPlayVideo: React.FC<HeroAutoPlayVideoProps> = ({ src, poster }) =>
     vid.muted = true;
     setIsMuted(true);
     setProgress(0);
+    setIsReady(vid.readyState >= 2);
 
     const tryPlay = () => {
       if (hasAutoPlayedRef.current) return;
@@ -204,8 +207,16 @@ const HeroAutoPlayVideo: React.FC<HeroAutoPlayVideoProps> = ({ src, poster }) =>
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full bg-black group/video select-none"
+      className="relative w-full h-full bg-slate-950 group/video select-none"
     >
+      {poster && (
+        <img
+          src={poster}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-contain bg-black pointer-events-none"
+        />
+      )}
       <video
         key={src}
         ref={videoRef}
@@ -216,6 +227,9 @@ const HeroAutoPlayVideo: React.FC<HeroAutoPlayVideoProps> = ({ src, poster }) =>
         loop
         playsInline
         preload="auto"
+        onLoadedData={() => setIsReady(true)}
+        onCanPlay={() => setIsReady(true)}
+        onPlaying={() => setIsReady(true)}
         onClick={() => togglePlay()}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
@@ -226,7 +240,9 @@ const HeroAutoPlayVideo: React.FC<HeroAutoPlayVideoProps> = ({ src, poster }) =>
             setProgress((v.currentTime / v.duration) * 100);
           }
         }}
-        className="w-full h-full object-contain bg-black cursor-pointer"
+        className={`relative w-full h-full object-contain bg-transparent cursor-pointer transition-opacity duration-300 ${
+          isReady ? 'opacity-100' : 'opacity-0'
+        }`}
       />
 
       {/* Minimal Floating Corner Controls (no dark gradient scrim) */}
@@ -389,7 +405,7 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
   if (title === "Multimodal AI WhatsApp Support Agent") {
     return {
       ...defaultDetails,
-      hook: "Production-ready bilingual WhatsApp support agent and automated ticket analytics pipeline for a high-volume subscription streaming platform, handling text, voice notes, and screenshots in English and Roman Urdu.",
+      hook: "Bilingual WhatsApp support agent handling text, voice notes, and screenshots with automated ticket tracking and alerts.",
       purposeSummary: "I built a production-ready WhatsApp support agent and automated ticket analytics pipeline for a high-volume subscription streaming platform. Instead of forcing customers through rigid menu trees, the bot chats naturally in English and Roman Urdu across text, voice notes, and screenshots, resolving everyday questions from a live knowledge base while quietly organizing every interaction into clean, structured support data behind the scenes.\n\nBeyond customer replies, the architecture acts as a real-time operational intelligence layer. Every message and 24-hour customer thread is stitched, deduplicated, normalized against a 14-category, 100+ issue-type taxonomy, and protected by a dedicated secondary n8n Error Trigger workflow so support leads get clear analytics and zero silent production failures.",
       keyHighlights: [
         "Multimodal & Bilingual Support: Understands text, transcribes voice notes, and inspects screenshots (payment receipts & app errors) in natural English and Roman Urdu.",
@@ -523,7 +539,7 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
   if (title === "Inbound Dispatch Voice Agent") {
     return {
       ...defaultDetails,
-      hook: "Autonomous inbound intake and scheduling triage voice agent for home services: conversational trade diagnosis, 15-minute OSRM transit geofencing, and dynamic technician calendar availability.",
+      hook: "Autonomous home-services voice agent diagnosing trades, checking 15-minute drive zones, and triaging live schedules.",
       purposeSummary: "The primary objective of this project is to automate the inbound customer intake and scheduling triage for a home services company (Ufound Mechanical) based in Austin, TX. The system replaces traditional IVR menus with an AI voice agent capable of handling real-world, messy human speech to diagnose trade problems (Plumbing, Electrical, or HVAC), collect and validate service addresses, and query real-time technician calendar availability. The agent operates under strict operational boundaries (Steps 1–10 of dispatch): accurately classifying trade requirements through conversational probing without reading rigid option menus; dynamically checking a 14-day booking horizon for specific technician calendars based on trade assignment; enforcing geographic constraints (excluding slots requiring greater than 15 minutes of road transit between consecutive jobs); calculating slot availability using a duration-based rule where a 2-hour arrival window remains valid if at least 1 hour is unbooked; and stopping precisely after presenting available slots, leaving event creation and confirmation to human dispatch.",
       keyHighlights: [
         "Conversational Trade Classification: Natural diagnostic probing without reading rigid IVR menus across Plumbing, Electrical, and HVAC.",
@@ -601,7 +617,7 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
   if (title === "24/7 Emergency Trade Dispatcher Agent" || title.includes("GTA Emergency Services")) {
     return {
       ...defaultDetails,
-      hook: "Autonomous triage operator for urgent trade crises across Toronto: safety-first mitigation, upfront dispatch terms, and instant sub-2s Cal.com technician booking.",
+      hook: "24/7 emergency trade voice operator handling safety triage, dispatch terms, and sub-2s Cal.com technician booking.",
       purposeSummary: "Designed to provide instant, zero-latency emergency intake and dispatch for urgent trade issues (plumbing, heating, electrical) across the Greater Toronto Area (GTA). Unlike standard scheduling bots, this system functions as an autonomous first-response triage operator: detecting critical property and caller safety threats upfront, providing immediate live mitigation steps (e.g., shutting off main water valves), securing commercial dispatch agreements before technician rollout, and locking in Cal.com technician slots in real time.",
       keyHighlights: [
         "First-Response Safety Mitigation: Detects burst pipes or gas leaks immediately and pauses intake to guide life/property containment steps.",
@@ -805,7 +821,7 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
   if (title === "Automated Recruitment Ad Engine") {
     return {
       ...defaultDetails,
-      hook: "An end-to-end recruitment ad engine designed around a simple truth: recruiting senior builders isn't e-commerce. It handles deep candidate research, generates multi-angle hooks across 5 core emotional drivers, produces production-ready feed and video scripts, and automatically learns from Meta ad performance data.",
+      hook: "End-to-end recruitment ad engine turning hiring notes into candidate research, 5 ad angles, video scripts, and winner tracking.",
       purposeSummary: "I built this project to fix a problem most recruiting agencies face: generic, boring job ads that senior developers immediately scroll past. Instead of treating job postings like discount store products, this system approaches candidates as technical peers.\n\nUsing Airtable on the front end and n8n under the hood, the pipeline transforms raw job notes into candidate personas, battle-tested ad angles, and complete scripts ready to publish. It also closes the loop: by pulling simulated Meta ad metrics, the workflow identifies which hooks hit real-world targets and automatically references those winning creative assets when writing ads for future roles.",
       keyHighlights: [
         "One Webhook, Zero Clutter: Rather than maintaining a tangle of endpoints, Airtable checkboxes fire a quick script to a single n8n webhook, which routes each action seamlessly with a Switch node.",
@@ -951,7 +967,7 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
   if (title === "Keystone AI") {
     return {
       ...defaultDetails,
-      hook: "AI-powered real estate brokerage CRM, client call desk, and property portfolio platform uniting buyer intelligence, automated matching, and viewing scheduling in one workspace.",
+      hook: "AI real estate CRM and call desk uniting buyer intelligence, automated property matching, and instant tour scheduling.",
       purposeSummary: "Real estate advisors often lose hours each week switching between spreadsheets, call notes, messaging apps, and property portals, causing buyer preferences, budgets, and deal objections to slip through the cracks. Keystone AI bridges the gap between client conversations and property inventory by capturing buyer requirements, budgets, and objections directly from calls, prioritizing which buyers need urgent follow-up based on timeline and call sentiment, and matching buyer briefs to active properties while turning phone calls into scheduled viewings.",
       keyHighlights: [
         "Brokerage Overview & Priority Follow-Ups: Real-time pipeline metrics covering active buyers, client calls, closing rate, and deal volume alongside an urgency-ranked follow-up queue with one-click call shortcuts.",
@@ -1495,7 +1511,7 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
   // Generate generic structured content for all remaining projects
   return {
     ...defaultDetails,
-    hook: `A precision-engineered ${project.category} solution designed to maximize performance, automate routines, and elevate operational capabilities.`,
+    hook: `Precision-engineered ${project.category.toLowerCase()} system automating workflows and improving response times.`,
     problem: `Organizations spend valuable hours managing fragmented ${project.category.toLowerCase()} processes, resulting in operational fatigue, transcription errors, or manual overheads.`,
     solution: `Created a seamless, single-view console utilizing advanced integrations (${project.tags.slice(0, 3).join(', ')}) to orchestrate workflows automatically and scale seamlessly.`,
     features: [
@@ -2052,7 +2068,8 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
           bg: "bg-emerald-500/10",
           border: "border-emerald-500/25 dark:border-emerald-500/20",
           glow: "dark:shadow-[0_0_20px_rgba(16,185,129,0.15)]",
-          btn: "bg-emerald-600 hover:bg-emerald-500 focus:ring-emerald-500"
+          btn: "bg-emerald-600 hover:bg-emerald-500 focus:ring-emerald-500",
+          btnHex: "#059669"
         };
       case "AI Agents & Automation":
         return {
@@ -2060,7 +2077,8 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
           bg: "bg-indigo-500/10",
           border: "border-indigo-500/25 dark:border-indigo-500/20",
           glow: "dark:shadow-[0_0_20px_rgba(99,102,241,0.15)]",
-          btn: "bg-indigo-600 hover:bg-indigo-500 focus:ring-indigo-500"
+          btn: "bg-indigo-600 hover:bg-indigo-500 focus:ring-indigo-500",
+          btnHex: "#4f46e5"
         };
       case "Python & Data":
         return {
@@ -2068,7 +2086,8 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
           bg: "bg-cyan-500/10",
           border: "border-cyan-500/25 dark:border-cyan-500/20",
           glow: "dark:shadow-[0_0_20px_rgba(34,211,238,0.15)]",
-          btn: "bg-cyan-600 hover:bg-cyan-500 focus:ring-cyan-500"
+          btn: "bg-cyan-600 hover:bg-cyan-500 focus:ring-cyan-500",
+          btnHex: "#0891b2"
         };
       default: // SaaS Products
         return {
@@ -2076,7 +2095,8 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
           bg: "bg-pink-500/10",
           border: "border-pink-500/25 dark:border-pink-500/20",
           glow: "dark:shadow-[0_0_20px_rgba(236,72,153,0.15)]",
-          btn: "bg-pink-600 hover:bg-pink-500 focus:ring-pink-500"
+          btn: "bg-pink-600 hover:bg-pink-500 focus:ring-pink-500",
+          btnHex: "#db2777"
         };
     }
   };
@@ -2092,18 +2112,10 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
   const screenshotCount = allScreenshots.length;
   const heroMediaImage = project.posterUrl || project.previewImage || allScreenshots[0];
 
-  const handleGoToContact = (e?: React.MouseEvent) => {
-    if (e) e.preventDefault();
-    navigate('/');
-    setTimeout(() => {
-      const el = document.getElementById('contact');
-      if (el) {
-        const headerOffset = 80;
-        const offsetPosition = el.getBoundingClientRect().top + window.scrollY - headerOffset;
-        window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
-      }
-    }, 120);
-  };
+  const calendlyUrl = "https://calendly.com/anasmobin0/30min";
+  const whatsappUrl = `https://wa.me/923202845350?text=${encodeURIComponent(
+    `Hey Anas, I just checked out your ${project.title} case study and want to build something similar.`
+  )}`;
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-300">
@@ -2175,21 +2187,33 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
                 />
               </div>
             ) : (
-              <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed mb-7 max-w-2xl mx-auto line-clamp-2">
+              <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed mb-7 max-w-2xl mx-auto">
                 {details.hook}
               </p>
             )}
 
             {/* Inline CTA Row */}
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={handleGoToContact}
-                className={`inline-flex items-center gap-2 px-6 py-3 ${themeColors.btn} text-white font-bold rounded-xl text-sm shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer`}
+              <a
+                href={calendlyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ backgroundColor: themeColors.btnHex }}
+                className={`inline-flex items-center gap-2 px-6 py-3 ${themeColors.btn} hover:brightness-110 text-white font-bold rounded-xl text-sm shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer`}
               >
                 <span>Build a Similar System</span>
                 <ArrowRight size={15} />
-              </button>
+              </a>
+
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500/60 text-slate-800 dark:text-slate-200 font-semibold rounded-xl text-sm transition-all"
+              >
+                <MessageCircle size={15} className="text-emerald-600 dark:text-emerald-400" />
+                <span>Chat on WhatsApp</span>
+              </a>
 
               {project.link && project.link !== "#" && (
                 <a 
@@ -2833,14 +2857,26 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
                 Let's map out an automation or AI agent tailored to your workflow, tools, and response targets.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={handleGoToContact}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/20 hover:shadow-indigo-600/40 transition-all whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <span>Book a Call</span>
-              <ArrowRight size={15} />
-            </button>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href={calendlyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/20 hover:shadow-indigo-600/40 transition-all whitespace-nowrap cursor-pointer"
+              >
+                <span>Book a Call</span>
+                <ArrowRight size={15} />
+              </a>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500/60 text-slate-800 dark:text-slate-200 font-semibold text-sm transition-all whitespace-nowrap"
+              >
+                <MessageCircle size={15} className="text-emerald-600 dark:text-emerald-400" />
+                <span>WhatsApp</span>
+              </a>
+            </div>
           </div>
 
           {related.length > 0 && (

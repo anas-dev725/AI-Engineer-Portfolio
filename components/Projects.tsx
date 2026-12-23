@@ -1184,17 +1184,46 @@ const VoxLabSpotlight: React.FC = () => {
   const [videoReady, setVideoReady] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
+  const hasStartedRef = React.useRef(false);
 
   useEffect(() => {
     const vid = videoRef.current;
     if (!vid) return;
+    vid.defaultMuted = true;
     vid.muted = true;
     if (vid.readyState >= 2) {
       setVideoReady(true);
     }
-    vid.play().catch(() => {
-      // Autoplay fallback is already handled by muted + playsInline
-    });
+
+    if (typeof IntersectionObserver === 'undefined') {
+      vid.play().catch(() => {});
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            vid.muted = true;
+            if (!hasStartedRef.current) {
+              try {
+                vid.currentTime = 0;
+              } catch {
+                // Seek may throw before metadata loads; video starts at 0 anyway
+              }
+              hasStartedRef.current = true;
+            }
+            vid.play().catch(() => {});
+          } else {
+            vid.pause();
+          }
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(vid);
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -1205,19 +1234,19 @@ const VoxLabSpotlight: React.FC = () => {
       className="group relative mb-10 block overflow-hidden rounded-2xl border border-emerald-500/25 dark:border-emerald-500/20 bg-white dark:bg-slate-900/90 shadow-lg hover:shadow-[0_24px_50px_-20px_rgba(16,185,129,0.28)] hover:border-emerald-500/50 transition-all duration-300"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-        {/* Left: Full 16:9 Autoplaying Muted Video Preview */}
+        {/* Left: Full 16:9 Scroll-Triggered Muted Video Preview */}
         <div className="lg:col-span-6 relative aspect-video w-full self-center bg-black overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-200/80 dark:border-slate-800/80">
           {!videoError && (
             <video
               ref={videoRef}
               src={VOX_LAB_VIDEO_SRC}
-              autoPlay
               muted
               loop
               playsInline
               preload="auto"
               onLoadedData={() => setVideoReady(true)}
               onCanPlay={() => setVideoReady(true)}
+              onPlaying={() => setVideoReady(true)}
               onError={() => setVideoError(true)}
               className={`absolute inset-0 w-full h-full object-contain bg-black transition-opacity duration-500 ${
                 videoReady ? 'opacity-100' : 'opacity-0'

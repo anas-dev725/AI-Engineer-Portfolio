@@ -766,7 +766,7 @@ export const AnasAiChatbot: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: isNearTop ? -6 : 6, scale: 0.94 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className={`absolute mb-2 flex items-center gap-2.5 bg-slate-900/95 text-slate-200 border border-slate-700/60 rounded-full px-4 py-2 shadow-2xl backdrop-blur-md cursor-pointer group whitespace-nowrap select-none ${
+            className={`absolute mb-2 hidden md:flex items-center gap-2.5 bg-slate-900/95 text-slate-200 border border-slate-700/60 rounded-full px-4 py-2 shadow-2xl backdrop-blur-md cursor-pointer group whitespace-nowrap select-none ${
               isNearTop ? 'top-16 right-0' : 'bottom-16 right-0'
             }`}
           >

@@ -65,7 +65,7 @@ const experiences: ExperienceType[] = [
 const AnimatedCounter: React.FC<{ value: string }> = ({ value }) => {
   const [displayValue, setDisplayValue] = useState('0');
   const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true, amount: 0.1 }); // Starts when 10% of element is in viewport
+  const isInView = useInView(ref, { once: true, amount: 0.05 }); // Starts when 5% of element is in viewport
 
   useEffect(() => {
     if (!isInView) return;
@@ -127,29 +127,29 @@ const Experience: React.FC = () => {
         {/* Header Section */}
         <div className="text-center mb-24">
           <motion.div
-            initial={{ opacity: 0, y: -15 }}
+            initial={{ opacity: 1, y: -8 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+            viewport={{ once: true, amount: 0.05 }}
+            transition={{ duration: 0.45 }}
             className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800/60 text-slate-600 dark:text-slate-400 text-xs font-mono uppercase tracking-wider mb-4"
           >
             <Award size={11} className="text-indigo-500" />
             Milestones & Business Impact
           </motion.div>
           <motion.h2 
-            initial={{ opacity: 0, y: -10 }}
+            initial={{ opacity: 1, y: -6 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
+            viewport={{ once: true, amount: 0.05 }}
+            transition={{ duration: 0.45, delay: 0.05 }}
             className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white"
           >
             Professional <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 dark:from-indigo-400 dark:via-purple-400 dark:to-pink-400">Experience</span>
           </motion.h2>
           <motion.p
-            initial={{ opacity: 0 }}
+            initial={{ opacity: 1 }}
             whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, delay: 0.2 }}
+            viewport={{ once: true, amount: 0.05 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
             className="mt-4 text-base sm:text-lg text-slate-500 dark:text-slate-400 max-w-2xl mx-auto font-normal"
           >
             A journey of building AI products, automated systems, and voice agents that solve real business challenges.
@@ -164,10 +164,10 @@ const Experience: React.FC = () => {
             {/* Animated Gradient flow on the connector line */}
             <motion.div 
               className="absolute top-0 bottom-0 left-0 w-full bg-gradient-to-b from-indigo-500 via-purple-500 to-transparent origin-top"
-              initial={{ scaleY: 0 }}
+              initial={{ scaleY: 0.25 }}
               whileInView={{ scaleY: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 2.0, ease: "easeOut" }}
+              viewport={{ once: true, amount: 0.05 }}
+              transition={{ duration: 1.2, ease: "easeOut" }}
             />
           </div>
 
@@ -175,10 +175,10 @@ const Experience: React.FC = () => {
             {experiences.map((exp, index) => (
               <motion.div 
                 key={index}
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 1, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.7, delay: index * 0.1 }}
+                viewport={{ once: true, amount: 0.05 }}
+                transition={{ duration: 0.55, delay: index * 0.08 }}
                 className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start group relative"
               >
                 

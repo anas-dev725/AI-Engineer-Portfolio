@@ -31,7 +31,11 @@ import {
   Code,
   Layers,
   Mic,
-  Headphones
+  Headphones,
+  ArrowUpRight,
+  ChevronDown,
+  ChevronUp,
+  Radio
 } from 'lucide-react';
 
 export const projects: Project[] = [
@@ -455,7 +459,7 @@ export const ProjectPreview: React.FC<{ project: Project }> = ({ project }) => {
   // If the project provides a custom preview image and hasn't failed, render it directly
   if (project.previewImage && !imgFailed) {
     return (
-      <div className="w-full h-[280px] bg-slate-950 relative overflow-hidden rounded-t-xl group/imgpreview">
+      <div className="w-full h-[210px] bg-slate-950 relative overflow-hidden rounded-t-xl group/imgpreview">
         <img 
           src={project.previewImage} 
           alt={project.title} 
@@ -463,12 +467,7 @@ export const ProjectPreview: React.FC<{ project: Project }> = ({ project }) => {
           loading="lazy"
           onError={() => setImgFailed(true)}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none" />
-        <div className="absolute bottom-3 right-3 text-[9px] font-mono text-slate-300 pointer-events-none">
-          <span className="bg-slate-950/80 backdrop-blur-md px-2 py-1 rounded-md border border-slate-800 text-indigo-400 font-semibold">
-            {project.title}
-          </span>
-        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent pointer-events-none" />
       </div>
     );
   }
@@ -1045,7 +1044,7 @@ export const ProjectPreview: React.FC<{ project: Project }> = ({ project }) => {
 
   return (
     <div 
-      className={`w-full h-[280px] ${containerBg} relative overflow-hidden flex flex-col justify-between p-3.5 font-mono select-none border rounded-t-xl cursor-pointer group/preview transition-all duration-300`}
+      className={`w-full h-[210px] ${containerBg} relative overflow-hidden flex flex-col justify-between p-2.5 font-mono select-none border rounded-t-xl cursor-pointer group/preview transition-all duration-300`}
       onClick={(e) => {
         e.stopPropagation();
         setStage((prev) => (prev + 1) % 5);
@@ -1133,12 +1132,14 @@ export const ProjectPreview: React.FC<{ project: Project }> = ({ project }) => {
       </div>
 
       {/* Primary Visual Stage Render */}
-      <div className="flex-grow flex flex-col justify-center my-2 max-h-[110px]">
-        {renderVisual(currentStage.visualType, currentStage.visualData)}
+      <div className="flex-grow flex flex-col justify-center my-0.5 max-h-[82px] overflow-hidden">
+        <div className="scale-[0.82] origin-center w-full">
+          {renderVisual(currentStage.visualType, currentStage.visualData)}
+        </div>
       </div>
 
       {/* Progressive Real-time Diagnostic Terminal Log */}
-      <div className={`${termBg} border rounded p-2 text-[8px] text-slate-400 font-mono flex items-center gap-2 min-h-[34px] transition-all duration-300 hover:border-slate-800/80 shrink-0`}>
+      <div className={`${termBg} border rounded px-2 py-1 text-[7.5px] text-slate-400 font-mono flex items-center gap-1.5 min-h-[24px] transition-all duration-300 hover:border-slate-800/80 shrink-0`}>
         <span className={`${promptColor} font-bold shrink-0`}>❯</span>
         <p className="animate-fade-in line-clamp-1 leading-normal text-slate-300">
           {currentStage.log}
@@ -1146,7 +1147,7 @@ export const ProjectPreview: React.FC<{ project: Project }> = ({ project }) => {
       </div>
 
       {/* Bottom Status bar */}
-      <div className={`text-[7.5px] ${bottomBarColor} flex justify-between items-center border-t pt-2 shrink-0`}>
+      <div className={`text-[7px] ${bottomBarColor} flex justify-between items-center border-t pt-1 shrink-0`}>
         <span>🖱 Click inside to advance phase</span>
         <span className="font-bold uppercase tracking-widest">{category}</span>
       </div>
@@ -1167,15 +1168,166 @@ export const ProjectPreview: React.FC<{ project: Project }> = ({ project }) => {
   );
 };
 
+const VOX_LAB_URL = 'https://vox-lab-liart.vercel.app';
+const VOX_LAB_VIDEO_SRC = '/assets/vox%20labs%20preview.mp4';
+const FLAGSHIP_COUNT = 6;
+
+const VoxLabSpotlight: React.FC = () => {
+  const [videoReady, setVideoReady] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+  const videoRef = React.useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    vid.muted = true;
+    if (vid.readyState >= 2) {
+      setVideoReady(true);
+    }
+    vid.play().catch(() => {
+      // Autoplay fallback is already handled by muted + playsInline
+    });
+  }, []);
+
+  return (
+    <a
+      href={VOX_LAB_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group relative mb-10 block overflow-hidden rounded-2xl border border-emerald-500/25 dark:border-emerald-500/20 bg-white dark:bg-slate-900/90 shadow-lg hover:shadow-[0_24px_50px_-20px_rgba(16,185,129,0.28)] hover:border-emerald-500/50 transition-all duration-300"
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+        {/* Left: Autoplaying Muted Video Preview */}
+        <div className="lg:col-span-6 relative h-[220px] sm:h-[250px] lg:h-auto lg:min-h-[240px] bg-slate-950 overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-200/80 dark:border-slate-800/80">
+          {!videoError && (
+            <video
+              ref={videoRef}
+              src={VOX_LAB_VIDEO_SRC}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              onLoadedData={() => setVideoReady(true)}
+              onCanPlay={() => setVideoReady(true)}
+              onError={() => setVideoError(true)}
+              className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-500 group-hover:scale-[1.03] ${
+                videoReady ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          )}
+
+          {/* Animated Voice Studio Preview Layer (visible before video loads or if video file is not yet added) */}
+          <div
+            className={`absolute inset-0 flex flex-col justify-between p-5 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(99,102,241,0.16),transparent_55%),#060913] transition-opacity duration-500 ${
+              videoReady && !videoError ? 'opacity-0 pointer-events-none' : 'opacity-100'
+            }`}
+          >
+            <div className="flex items-center justify-between text-[10px] font-mono">
+              <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold uppercase tracking-wider">
+                <Radio size={12} className="animate-pulse" />
+                Voice Agents Studio
+              </span>
+              <span className="text-slate-400 border border-slate-800 bg-slate-950/80 px-2 py-0.5 rounded">
+                vox-lab-liart.vercel.app
+              </span>
+            </div>
+
+            <div className="flex items-center justify-center gap-1.5 h-20 my-auto">
+              {[0.35, 0.62, 0.45, 0.88, 0.56, 0.96, 0.72, 0.48, 0.84, 0.64, 0.92, 0.52, 0.78, 0.42, 0.68, 0.54, 0.82, 0.38].map((height, idx) => (
+                <div
+                  key={idx}
+                  className="w-1.5 sm:w-2 rounded-full bg-gradient-to-t from-indigo-500 via-emerald-400 to-teal-200 animate-pulse"
+                  style={{
+                    height: `${Math.round(height * 100)}%`,
+                    animationDuration: `${0.9 + (idx % 4) * 0.25}s`,
+                    animationDelay: `${idx * 0.08}s`,
+                  }}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-300 border-t border-slate-800/80 pt-2.5">
+              <span className="truncate">Inbound &amp; Outbound AI Agents</span>
+              <span className="text-emerald-400 shrink-0 font-semibold">Live Studio</span>
+            </div>
+          </div>
+
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent pointer-events-none" />
+        </div>
+
+        {/* Right: Featured Copy & CTA */}
+        <div className="lg:col-span-6 p-6 sm:p-7 flex flex-col justify-between gap-5">
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 text-[10px] font-mono font-bold uppercase tracking-wider">
+                <Mic size={11} />
+                Featured Studio
+              </span>
+              <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                AI Voice Agents Studio
+              </span>
+            </div>
+
+            <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+              Vox Lab <span className="text-slate-400 dark:text-slate-500 font-semibold text-lg sm:text-xl">| AI Voice Agents Studio</span>
+            </h3>
+
+            <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
+              An interactive studio showcasing production AI voice agents across reception, dispatch, qualification, and booking workflows. Test live conversations, explore voice architectures, and audition real deployments in one place.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+            <div className="flex flex-wrap gap-1.5">
+              {['Retell AI', 'Vapi', 'Twilio', 'Live Voice Demos'].map((tag) => (
+                <span
+                  key={tag}
+                  className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800/80 text-[10px] font-medium text-slate-600 dark:text-slate-300 rounded-md border border-slate-200 dark:border-slate-700/80"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 group-hover:text-emerald-500 dark:group-hover:text-emerald-300 whitespace-nowrap">
+              <span>Open Vox Lab</span>
+              <ArrowUpRight size={15} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </span>
+          </div>
+        </div>
+      </div>
+    </a>
+  );
+};
+
 const Projects: React.FC = () => {
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState('All');
+  const [showAllProjects, setShowAllProjects] = useState(false);
   
   const categories = ["All", "SaaS Products", "AI Agents & Automation", "Voice AI", "Python & Data"];
+
+  const getCategoryCount = (category: string) =>
+    category === 'All'
+      ? projects.length
+      : projects.filter((project) => project.category === category).length;
 
   const filteredProjects = activeCategory === 'All' 
     ? projects 
     : projects.filter(project => project.category === activeCategory);
+
+  const visibleProjects =
+    activeCategory === 'All' && !showAllProjects
+      ? filteredProjects.slice(0, FLAGSHIP_COUNT)
+      : filteredProjects;
+
+  const handleCategoryChange = (category: string) => {
+    setActiveCategory(category);
+    if (category !== 'All') {
+      setShowAllProjects(false);
+    }
+  };
 
   return (
     <section id="projects" className="relative py-24 bg-slate-50 dark:bg-slate-950 transition-colors duration-300 overflow-hidden">
@@ -1184,7 +1336,7 @@ const Projects: React.FC = () => {
       <div className="absolute inset-0 bg-gradient-to-t from-slate-50 via-transparent to-slate-50 dark:from-slate-950 dark:via-transparent dark:to-slate-950 pointer-events-none"></div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-12">
           <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4">
             Featured <span className="text-indigo-600 dark:text-indigo-400">Projects</span>
           </h2>
@@ -1193,30 +1345,38 @@ const Projects: React.FC = () => {
           </p>
         </div>
         
-        {/* Category Tabs */}
-        <div className="flex flex-wrap justify-center gap-3 mb-16">
-          {categories.map((category) => (
-            <button
-              key={category}
-              onClick={() => setActiveCategory(category)}
-              className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
-                activeCategory === category
-                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 scale-105'
-                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 shadow-sm'
-              }`}
-            >
-              {category}
-            </button>
-          ))}
+        {/* Category Tabs with Project Counts */}
+        <div className="flex flex-wrap justify-center gap-2.5 sm:gap-3 mb-12">
+          {categories.map((category) => {
+            const count = getCategoryCount(category);
+            return (
+              <button
+                key={category}
+                onClick={() => handleCategoryChange(category)}
+                className={`px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 cursor-pointer ${
+                  activeCategory === category
+                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 scale-[1.03]'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 shadow-sm'
+                }`}
+              >
+                {category} <span className={activeCategory === category ? 'text-indigo-100' : 'text-slate-400 dark:text-slate-500'}>({count})</span>
+              </button>
+            );
+          })}
         </div>
+
+        {/* Featured Vox Lab Studio Card (shown on All & Voice AI tabs) */}
+        {(activeCategory === 'All' || activeCategory === 'Voice AI') && (
+          <VoxLabSpotlight />
+        )}
         
         {/* Grid Cards Container */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredProjects.map((project, index) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          {visibleProjects.map((project, index) => (
             <div 
               key={`${project.title}-${index}`} 
               onClick={() => navigate(`/project/${slugify(project.title)}`)}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden hover:border-indigo-500/50 transition-all duration-300 hover:shadow-[0_20px_40px_-15px_rgba(99,102,241,0.2)] hover:-translate-y-2 group flex flex-col relative animate-[fadeIn_0.5s_ease-in-out] cursor-pointer"
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden hover:border-indigo-500/50 transition-all duration-300 hover:shadow-[0_20px_40px_-15px_rgba(99,102,241,0.2)] hover:-translate-y-1.5 group flex flex-col relative animate-[fadeIn_0.45s_ease-in-out] cursor-pointer"
             >
               {/* Top Hero Preview Area */}
               <div className="border-b border-slate-100 dark:border-slate-800/60 overflow-hidden relative">
@@ -1230,6 +1390,7 @@ const Projects: React.FC = () => {
                     className="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-900/80 hover:bg-indigo-600 backdrop-blur-sm flex items-center justify-center text-white transition-all duration-300 shadow-md transform hover:scale-110 z-20"
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`Open ${project.title}`}
                   >
                     <ExternalLink size={14} />
                   </a>
@@ -1237,21 +1398,21 @@ const Projects: React.FC = () => {
               </div>
               
               {/* Details Content Box */}
-              <div className="p-6 flex-grow flex flex-col justify-between relative z-10">
+              <div className="p-5 sm:p-6 flex-grow flex flex-col justify-between relative z-10">
                 <div>
                   <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                     {project.title}
                   </h3>
                   
                   {/* Description summary */}
-                  <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed mb-4 min-h-[54px] sm:min-h-[68px] line-clamp-4">
+                  <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed mb-4 min-h-[54px] sm:min-h-[60px] line-clamp-3">
                     {project.description}
                   </p>
                 </div>
                 
                 <div>
                   {/* Tags limited to 3 with +N indicator */}
-                  <div className="flex flex-wrap gap-1.5 mb-5 mt-2">
+                  <div className="flex flex-wrap gap-1.5 mb-4 mt-1">
                     {project.tags.slice(0, 3).map(tag => (
                       <span 
                         key={tag} 
@@ -1277,7 +1438,7 @@ const Projects: React.FC = () => {
                       e.stopPropagation();
                       navigate(`/project/${slugify(project.title)}`);
                     }}
-                    className={`inline-flex items-center gap-1.5 text-xs font-semibold transition-colors group/link mt-2 text-left ${
+                    className={`inline-flex items-center gap-1.5 text-xs font-semibold transition-colors group/link mt-1 text-left cursor-pointer ${
                       project.category === "Voice AI"
                         ? "text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 dark:hover:text-emerald-300"
                         : "text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300"
@@ -1298,6 +1459,27 @@ const Projects: React.FC = () => {
             </div>
           ))}
         </div>
+
+        {/* Show All / Show Less Toggle (All tab only) */}
+        {activeCategory === 'All' && filteredProjects.length > FLAGSHIP_COUNT && (
+          <div className="mt-12 flex justify-center">
+            <button
+              onClick={() => setShowAllProjects((prev) => !prev)}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-indigo-500/60 hover:bg-indigo-50 dark:hover:bg-slate-800/90 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer"
+            >
+              <span>
+                {showAllProjects
+                  ? 'Show Featured 6 Projects'
+                  : `Show All ${filteredProjects.length} Projects`}
+              </span>
+              {showAllProjects ? (
+                <ChevronUp size={16} className="text-indigo-600 dark:text-indigo-400" />
+              ) : (
+                <ChevronDown size={16} className="text-indigo-600 dark:text-indigo-400" />
+              )}
+            </button>
+          </div>
+        )}
       </div>
       
       <style>{`

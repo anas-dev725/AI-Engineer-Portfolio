@@ -1197,8 +1197,8 @@ const VoxLabSpotlight: React.FC = () => {
       className="group relative mb-10 block overflow-hidden rounded-2xl border border-emerald-500/25 dark:border-emerald-500/20 bg-white dark:bg-slate-900/90 shadow-lg hover:shadow-[0_24px_50px_-20px_rgba(16,185,129,0.28)] hover:border-emerald-500/50 transition-all duration-300"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-        {/* Left: Autoplaying Muted Video Preview */}
-        <div className="lg:col-span-6 relative h-[220px] sm:h-[250px] lg:h-auto lg:min-h-[240px] bg-slate-950 overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-200/80 dark:border-slate-800/80">
+        {/* Left: Full 16:9 Autoplaying Muted Video Preview */}
+        <div className="lg:col-span-6 relative aspect-video w-full self-center bg-black overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-200/80 dark:border-slate-800/80">
           {!videoError && (
             <video
               ref={videoRef}
@@ -1211,7 +1211,7 @@ const VoxLabSpotlight: React.FC = () => {
               onLoadedData={() => setVideoReady(true)}
               onCanPlay={() => setVideoReady(true)}
               onError={() => setVideoError(true)}
-              className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-500 group-hover:scale-[1.03] ${
+              className={`absolute inset-0 w-full h-full object-contain bg-black transition-opacity duration-500 ${
                 videoReady ? 'opacity-100' : 'opacity-0'
               }`}
             />
@@ -1252,12 +1252,10 @@ const VoxLabSpotlight: React.FC = () => {
               <span className="text-emerald-400 shrink-0 font-semibold">Live Studio</span>
             </div>
           </div>
-
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent pointer-events-none" />
         </div>
 
         {/* Right: Featured Copy & CTA */}
-        <div className="lg:col-span-6 p-6 sm:p-7 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-center gap-6">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-3">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 text-[10px] font-mono font-bold uppercase tracking-wider">
@@ -1273,7 +1271,7 @@ const VoxLabSpotlight: React.FC = () => {
               Vox Lab <span className="text-slate-400 dark:text-slate-500 font-semibold text-lg sm:text-xl">| AI Voice Agents Studio</span>
             </h3>
 
-            <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
               An interactive studio showcasing production AI voice agents across reception, dispatch, qualification, and booking workflows. Test live conversations, explore voice architectures, and audition real deployments in one place.
             </p>
           </div>

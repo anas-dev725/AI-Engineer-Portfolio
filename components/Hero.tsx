@@ -93,22 +93,8 @@ const Hero: React.FC = () => {
               </a>
             </div>
 
-            {/* Subtle Voice AI Studio link */}
-            <div className="mt-4">
-              <a
-                href="https://vox-lab-liart.vercel.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors group"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/90" />
-                <span>Voice AI Studio</span>
-                <ArrowUpRight size={14} className="text-slate-400 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </a>
-            </div>
-
             {/* Subtle Credibility Strip */}
-            <div className="mt-7 lg:mt-8 flex flex-col items-start gap-2 w-full overflow-hidden group">
+            <div className="mt-8 lg:mt-10 flex flex-col items-start gap-2 w-full overflow-hidden group">
               <span className="text-[12px] tracking-[0.2em] text-slate-500 dark:text-slate-400 font-semibold uppercase opacity-70 dark:opacity-60 group-hover:opacity-95 dark:group-hover:opacity-85 transition-opacity duration-300">BUILDING WITH</span>
               <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-2.5 sm:gap-x-3.5 gap-y-1 text-[13px] sm:text-sm text-slate-700 dark:text-slate-300 font-medium sm:whitespace-nowrap opacity-90 dark:opacity-80 group-hover:opacity-100 dark:group-hover:opacity-100 transition-opacity duration-300">
                 <span>Claude</span>

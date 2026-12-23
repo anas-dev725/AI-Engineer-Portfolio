@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Sun, Moon, Braces, FileText, Github, Linkedin, Mail } from 'lucide-react';
+import { Menu, X, Sun, Moon, Braces, FileText, Github, Linkedin, Mail, ArrowUpRight } from 'lucide-react';
 
 interface NavbarProps {
   darkMode: boolean;
@@ -121,6 +121,16 @@ const Navbar: React.FC<NavbarProps> = ({ darkMode, toggleTheme }) => {
                   </a>
                 );
               })}
+              <a
+                href="https://vox-lab-liart.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors relative group inline-flex items-center gap-1 whitespace-nowrap"
+              >
+                <span>Vox Lab</span>
+                <ArrowUpRight size={13} className="text-slate-400 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                <span className="absolute bottom-0 left-0 h-0.5 bg-indigo-500 transition-all duration-300 w-0 group-hover:w-full"></span>
+              </a>
             </div>
 
             {/* Direct Social & Code Links */}
@@ -230,6 +240,16 @@ const Navbar: React.FC<NavbarProps> = ({ darkMode, toggleTheme }) => {
                 </a>
               );
             })}
+            <a
+              href="https://vox-lab-liart.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setIsOpen(false)}
+              className="flex items-center justify-between px-3 py-2.5 rounded-md text-base font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            >
+              <span>Vox Lab</span>
+              <ArrowUpRight size={16} className="text-indigo-500 dark:text-indigo-400" />
+            </a>
 
             {/* Mobile Social Links & Resume */}
             <div className="pt-4 mt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between px-2">

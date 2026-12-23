@@ -58,7 +58,9 @@ export const projects: Project[] = [
     icon: "workflow",
     link: "#",
     category: "AI Agents & Automation",
-    previewImage: "/assets/Recruiting Job Ads Automation Engine.png"
+    previewImage: "/assets/recruitment-ad-engine-card.png",
+    posterUrl: "/assets/recruitment-ad-engine.jpg",
+    videoUrl: "/assets/recruitment-ad-engine.mp4"
   },
   {
     title: "Inbound Dispatch Voice Agent",
@@ -67,7 +69,9 @@ export const projects: Project[] = [
     icon: "phone",
     link: "#",
     category: "Voice AI",
-    previewImage: "/assets/inbound dispatch voice agent.png",
+    previewImage: "/assets/inbound-dispatch-voice-agent-card.png",
+    posterUrl: "/assets/inbound-dispatch-voice-agent.jpg",
+    videoUrl: "/assets/inbound-dispatch-voice-agent.mp4",
     audioDuration: "0:55",
     audioSampleTitle: "Inbound HVAC & Plumbing Triage (Austin, TX)"
   },
@@ -87,6 +91,9 @@ export const projects: Project[] = [
     icon: "food",
     link: "#",
     category: "Voice AI",
+    previewImage: "/assets/restaurant-voice-receptionist-card.png",
+    posterUrl: "/assets/restaurant-voice-receptionist.jpg",
+    videoUrl: "/assets/restaurant-voice-receptionist.mp4",
     audioUrl: "/audio/recording(14).mp3",
     audioDuration: "3:01",
     audioSampleTitle: "Table Reservation & Slot Triage (Sonder Copenhagen)"

@@ -345,8 +345,8 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
 
   const defaultDetails: CaseStudyDetails = {
     hook: `Autonomous system automating end-to-end ${project.category.toLowerCase()} workflows with high precision.`,
-    problem: `Manual intervention, delayed response times, and high administrative overheads were stalling potential conversion rates and limiting scalability.`,
-    solution: `Built a fully autonomous, serverless solution integrating multi-platform triggers, instant classification processing, and real-time execution reporting.`,
+    problem: `Teams were losing time handling repetitive ${project.category.toLowerCase()} tasks by hand, which slowed down replies and left room for mistakes.`,
+    solution: `I built an automated workflow that handles incoming triggers, processes each request right away, and keeps records updated without manual follow-up.`,
     features: [
       { title: "Real-time Monitoring", desc: "Monitors systems active events with sub-second logging.", iconName: "Activity" },
       { title: "Autopilot Pipelines", desc: "Automates background cron schedules with high durability.", iconName: "Workflow" },
@@ -415,8 +415,8 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
         "Actionable Airtable Reporting: Filtered views and interfaces let support leads spot recurring billing, account, or streaming bottlenecks in seconds.",
         "Automated Incident Alerting: Secondary n8n Error Trigger logs failed nodes, stack traces, PKT timestamps, and execution links to Airtable with instant email alerts."
       ],
-      problem: "High-volume streaming support teams face an overwhelming mix of text messages, voice notes, and payment or error screenshots in both English and Roman Urdu. Rigid button-menu chatbots frustrate users, while manual support logs fail to connect multi-turn follow-ups or surface true root-cause trends, leaving recurring billing and playback issues buried in unstructured chat histories.",
-      solution: "Engineered a self-hosted n8n and Meta WhatsApp Cloud API pipeline powered by Google Gemini multimodal processing, custom JavaScript normalization nodes, and a dual-layer Airtable backend. The agent resolves customer queries naturally with resilient primary-to-fallback LLM routing, classifies entire 24-hour threads into a strict 14-category taxonomy for operational reporting, and guards uptime with an automated error-monitoring and email-alerting workflow.",
+      problem: "Support teams on WhatsApp get flooded with a mix of text messages, voice notes, and payment or error screenshots in both English and Roman Urdu. Rigid button menus annoy customers, and logging chats by hand makes it hard to connect follow-up messages or see which bugs keep coming back.",
+      solution: "I built a self-hosted n8n workflow connected to Meta's WhatsApp Cloud API, Google Gemini, and Airtable. It replies naturally across text, voice notes, and screenshots, groups 24-hour customer threads under 14 clear issue categories, and runs a separate error workflow that emails the team if anything ever breaks.",
       features: [
         {
           title: "Multimodal & Bilingual Conversations",
@@ -548,8 +548,8 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
         "1-out-of-2-Hour Window Rule: TypeScript microservice evaluates totalOverlapMinutes <= 60 within 2-hour arrival windows.",
         "Controlled Dispatch Handoff: Stops precisely after presenting validated slots, ensuring event creation and confirmation remain in human dispatch control."
       ],
-      problem: "Inbound dispatch for home services in Austin suffers from rigid IVR menu abandonments, messy customer explanations, schedule conflicts, and technician transit bloat across the Austin metro area. Human dispatchers lose hours manually calculating road drive times between appointments, verifying trade qualifications, and juggling double-booked technician calendars.",
-      solution: "Engineered an end-to-end voice intake and scheduling triage pipeline combining Retell AI conversational intelligence, Make.com orchestration, and a dedicated TypeScript microservice on Val.town. The system diagnoses trade requirements from natural conversation, geocodes addresses with OpenStreetMap Nominatim, computes road network drive durations via OSRM, evaluates 2-hour arrival windows against Google Calendar density, and cleanly presents qualified options.",
+      problem: "Home-services callers don't like pressing buttons on phone menus, and they often explain plumbing or HVAC issues in messy everyday language. Dispatchers then spend hours checking technician schedules and estimating drive times across Austin so crews aren't stuck in traffic or double-booked.",
+      solution: "I built a voice agent using Retell AI, Make.com, and a small TypeScript service on Val.town. It figures out the trade needed through normal conversation, checks real driving time via OpenStreetMap and OSRM against Google Calendar, and only offers arrival windows where a qualified tech is within 15 minutes.",
       features: [
         { title: "Conversational Trade Triage", desc: "Diagnoses plumbing, HVAC, or electrical issues conversationally without rigid 'press 1' phone trees.", iconName: "PhoneCall" },
         { title: "Dynamic Calendar Horizon", desc: "Evaluates a 14-day booking horizon mapped to specific technician attendee accounts (tech1@, tech2@, tech3@).", iconName: "Calendar" },
@@ -625,8 +625,8 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
         "Upfront Commercial Agreement: Secures explicit caller agreement for the $99 CAD emergency diagnostic fee before dispatch.",
         "Direct Cal.com Execution: Queries live contractor availability and commits bookings directly in under 2 seconds."
       ],
-      problem: "Emergency trade operators (plumbing, heating, electrical) across the Greater Toronto Area struggle with panicked callers, delayed safety mitigation, malformed callback numbers, and uncollected diagnostic fees.",
-      solution: "Engineered a zero-latency conversational triage dispatcher powered by Retell AI that halts intake to issue emergency shut-off steps, validates GTA phone formats in real-time, secures agreement on a $99 CAD diagnostic fee, and commits Cal.com slots dynamically.",
+      problem: "When a pipe bursts or heating dies, callers panic and need clear help immediately. Dispatch teams lose valuable minutes gathering valid callback numbers, explaining emergency fees, and checking who is free to go out.",
+      solution: "I built a Retell AI voice dispatcher that pauses normal intake to give immediate safety shut-off steps when there is an active hazard. It checks Toronto phone formats and addresses, confirms the $99 CAD dispatch fee upfront, and books an available contractor on Cal.com in under two seconds.",
       features: [
         { title: "Safety-First Triage", desc: "Instantly pauses intake questions upon detecting active leaks or gas to deliver live hazard mitigation instructions.", iconName: "AlertTriangle" },
         { title: "Entity Normalization", desc: "Actively corrects GTA phone formats and street names mid-sentence, ensuring valid 10-digit North American records.", iconName: "PhoneCall" },
@@ -757,8 +757,8 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
     return {
       ...defaultDetails,
       hook: "Providing 24/7 dining reservations and guests queries in Danish and English with real-time table syncing.",
-      problem: "Local restaurants in Copenhagen lose up to 15% of weekend revenues due to missed reservation calls during busy kitchen rushes.",
-      solution: "Created an autonomous voice receptionist that instantly handles bookings, answers queries about parking/menus, and triggers immediate confirmations.",
+      problem: "During busy dinner rushes, restaurant staff can't always pick up the phone, which means missed table bookings and frustrated guests calling back just to check parking or menu details.",
+      solution: "I built a 24/7 voice receptionist that speaks both Danish and English naturally. It checks live table availability in Airtable, books the slot onto Google Calendar, answers everyday guest questions, and sends a confirmation right away.",
       features: [
         { title: "24/7 Receptionist", desc: "Answers unlimited parallel calls, resolving restaurant booking bottlenecks.", iconName: "Clock" },
         { title: "Danish & English", desc: "Local dialect recognition ensures cozy and native caller experiences.", iconName: "Globe" },
@@ -830,8 +830,8 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
         "Ready-to-Publish Creatives: Outputs both punchy technical Feed Ads and 45–60s Short Video Scripts (VSLs) complete with staging and visual cues.",
         "Self-Improving Feedback Loop: Evaluates active ad performance and automatically tags winners so future job postings can build on proven hooks."
       ],
-      problem: "Most recruiting agencies and tech companies run generic, corporate-buzzword job ads that senior engineers immediately scroll past. Without deep technical empathy—addressing real concerns like tech debt, release bottlenecks, and candid salary bands—companies burn ad budgets on unqualified applicants with zero systematic feedback loop to improve future creative assets.",
-      solution: "Engineered a closed-loop recruitment ad pipeline integrating Airtable with n8n and OpenAI GPT-4o. The system turns messy job requirements into empathetic developer personas, generates 5 distinct emotional ad angles with battle-tested copy blueprints, produces formatted Feed Ads and 45-60s VSL scripts with staging notes, and automatically processes Meta ad conversion data to continuously reuse winning hooks.",
+      problem: "Most recruiting job ads sound generic and full of buzzwords, so experienced engineers scroll right past them. Agencies burn ad spend without speaking to real developer concerns or keeping track of which hooks actually brought in good applicants.",
+      solution: "I built an Airtable and n8n pipeline powered by GPT-4o that turns rough job notes into realistic candidate profiles, 5 distinct ad angles, and ready-to-shoot feed and video scripts. It also reads Meta ad results so winning hooks get flagged and reused for future roles.",
       features: [
         { title: "One Webhook, Zero Clutter", desc: "A single n8n webhook handles multiple recruiter checkbox actions via an intelligent Switch router.", iconName: "Workflow" },
         { title: "Candidate-First Persona Research", desc: "Uncovers developer pain points (legacy code, broken CI/CD) and compiles a recruiter Do's/Don'ts guide.", iconName: "Bot" },
@@ -977,8 +977,8 @@ const getCaseStudyDefaults = (project: Project): CaseStudyDetails => {
         "Property Portfolio & Multi-Channel Sharing: Searchable, sortable inventory with status, property type, bedroom, and price-per-sqft metrics plus direct listing sharing via WhatsApp, SMS, or email.",
         "Appointments & Viewings Calendar: Interactive monthly tour scheduler with confirmed and pending status toggling, direct booking from any listing, and today and urgent reminders."
       ],
-      problem: "Real estate advisors lose hours every week bouncing between disconnected spreadsheets, scattered call notes, messaging threads, and external property portals. As a result, critical buyer preferences, budget shifts, and recurring deal objections like service charges or handover timelines slip through the cracks before a viewing is ever booked.",
-      solution: "Built Keystone AI as a unified brokerage workspace combining a searchable CRM pipeline, an integrated client call desk, AI conversation intelligence, automated property matching, and an interactive viewings calendar. Every buyer call enriches the buyer dossier in real time, surfaces match-scored properties with risk explanations, and converts conversations directly into scheduled tours.",
+      problem: "Real estate advisors lose hours bouncing between spreadsheets, call notes, WhatsApp threads, and property portals. Important buyer preferences, budget changes, and deal objections slip through the cracks before a viewing is ever booked.",
+      solution: "I built Keystone AI to put the buyer pipeline, call desk, property matching, and tour calendar in one workspace. Every call updates the buyer's profile automatically, suggests the best-matching listings with clear trade-offs, and lets agents book a viewing in one click.",
       features: [
         {
           title: "Brokerage Overview & Priority Follow-Ups",
@@ -2248,18 +2248,73 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
           )}
         </section>
 
-        {/* VOICE CALL LIVE TRANSCRIPT & REAL-TIME AGENT EXECUTION */}
+        {/* SECTION 2: QUICK RESULTS STRIP (3 Cards in 1 Row) */}
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-12">
+          {(details.metrics || getCaseStudyDefaults(project).metrics || []).slice(0, 3).map((metric, idx) => (
+            <div
+              key={idx}
+              className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm dark:shadow-lg transition-colors"
+            >
+              {editMode ? (
+                <div className="space-y-2.5 font-sans">
+                  <input
+                    type="text"
+                    value={metric.label}
+                    onChange={(e) => {
+                      const newMetrics = [...(details.metrics || getCaseStudyDefaults(project).metrics || [])];
+                      newMetrics[idx] = { ...newMetrics[idx], label: e.target.value };
+                      saveField('metrics', newMetrics);
+                    }}
+                    placeholder="Metric (e.g. 100%)"
+                    className="w-full text-sm font-bold text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500"
+                  />
+                  <input
+                    type="text"
+                    value={metric.value}
+                    onChange={(e) => {
+                      const newMetrics = [...(details.metrics || getCaseStudyDefaults(project).metrics || [])];
+                      newMetrics[idx] = { ...newMetrics[idx], value: e.target.value };
+                      saveField('metrics', newMetrics);
+                    }}
+                    placeholder="Outcome label"
+                    className="w-full text-xs font-semibold text-slate-800 dark:text-slate-200 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500"
+                  />
+                  <input
+                    type="text"
+                    value={metric.desc}
+                    onChange={(e) => {
+                      const newMetrics = [...(details.metrics || getCaseStudyDefaults(project).metrics || [])];
+                      newMetrics[idx] = { ...newMetrics[idx], desc: e.target.value };
+                      saveField('metrics', newMetrics);
+                    }}
+                    placeholder="Short supporting line"
+                    className="w-full text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              ) : (
+                <>
+                  <div className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-snug font-sans">
+                    <span className={themeColors.primary}>{metric.label}</span>{' '}
+                    <span>{metric.value}</span>
+                  </div>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed font-sans">
+                    {metric.desc}
+                  </p>
+                </>
+              )}
+            </div>
+          ))}
+        </section>
+
+        {/* VOICE CALL LIVE TRANSCRIPT (Voice AI projects only) */}
         {project.category === "Voice AI" && (
           <section className="mb-12">
             <div className="mb-5">
-              <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-[0.14em] block font-sans">
-                Live Agent Walkthrough
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1 font-sans">
-                From Hello to Booked: Live Call &amp; Backend Execution
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl">
-                Follow the live conversation on the left while watching the agent classify intent, query live schedules, confirm the booking, and update the call log in real time on the right.
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight font-sans">
+                Listen to a live call
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl">
+                Follow the conversation on the left while the backend checks availability, confirms details, and logs the call on the right.
               </p>
             </div>
             
@@ -2267,359 +2322,138 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
           </section>
         )}
 
-        {/* 5. SEPARATE CHALLENGE & SOLUTION SECTIONS */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-          {/* Challenge Box */}
-          <div className="bg-white dark:bg-[#0b0304]/40 border border-red-200/80 dark:border-red-950/30 rounded-3xl p-6 sm:p-8 shadow-sm dark:shadow-xl relative overflow-hidden group/challenge hover:border-red-300 dark:hover:border-red-500/20 transition-all duration-300">
-            <div className="absolute -right-8 -top-8 w-24 h-24 bg-red-500/5 rounded-full blur-xl group-hover/challenge:bg-red-500/10 transition-colors"></div>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
-                <Info size={18} />
-              </div>
-              <div>
-                <span className="text-[10px] font-bold text-red-600 dark:text-red-400/80 uppercase tracking-widest block font-sans">The Bottleneck</span>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white font-sans">The Business Challenge</h3>
-              </div>
-            </div>
+        {/* SECTION 3: THE PROBLEM & WHAT I BUILT (2-Column Split) */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-12">
+          {/* The Problem */}
+          <div className="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 shadow-sm dark:shadow-xl transition-colors">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-3 font-sans">
+              The Problem
+            </h2>
             
             {editMode ? (
               <textarea 
                 value={details.problem}
                 onChange={(e) => saveField('problem', e.target.value)}
-                className="w-full text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 border border-red-300 dark:border-red-900/40 rounded-xl p-4 focus:outline-none focus:border-red-500 font-sans"
+                className="w-full text-sm leading-relaxed text-slate-800 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl p-4 focus:outline-none focus:border-indigo-500 font-sans"
                 rows={5}
               />
             ) : (
-              <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed font-sans">
+              <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-[15px] leading-relaxed font-sans">
                 {details.problem}
               </p>
             )}
           </div>
 
-          {/* Solution Box */}
-          <div className="bg-white dark:bg-[#030b06]/40 border border-emerald-200/80 dark:border-emerald-950/30 rounded-3xl p-6 sm:p-8 shadow-sm dark:shadow-xl relative overflow-hidden group/solution hover:border-emerald-300 dark:hover:border-emerald-500/20 transition-all duration-300">
-            <div className="absolute -right-8 -top-8 w-24 h-24 bg-emerald-500/5 rounded-full blur-xl group-hover/solution:bg-emerald-500/10 transition-colors"></div>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <CheckCircle size={18} />
-              </div>
-              <div>
-                <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400/80 uppercase tracking-widest block font-sans">The Resolution</span>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white font-sans">Our Engineering Solution</h3>
-              </div>
-            </div>
+          {/* What I Built */}
+          <div className="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 shadow-sm dark:shadow-xl transition-colors">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-3 font-sans">
+              What I Built
+            </h2>
             
             {editMode ? (
               <textarea 
                 value={details.solution}
                 onChange={(e) => saveField('solution', e.target.value)}
-                className="w-full text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 border border-emerald-300 dark:border-emerald-900/40 rounded-xl p-4 focus:outline-none focus:border-emerald-500 font-sans"
+                className="w-full text-sm leading-relaxed text-slate-800 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl p-4 focus:outline-none focus:border-indigo-500 font-sans"
                 rows={5}
               />
             ) : (
-              <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed font-sans">
+              <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-[15px] leading-relaxed font-sans">
                 {details.solution}
               </p>
             )}
           </div>
         </section>
 
-        {/* 6. BUSINESS IMPACT: BEFORE VS. AFTER ANALYSIS */}
-        <section className="bg-white dark:bg-[#090D16]/40 border border-slate-200 dark:border-slate-900 rounded-3xl p-6 sm:p-8 mb-12 shadow-sm dark:shadow-xl transition-colors">
-          <div className="mb-6">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block font-sans">Key Changes & Benefits</span>
-            <h3 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5 font-sans">
-              <TrendingUp size={16} className={themeColors.primary} />
-              The Real Difference: Before vs. After
-            </h3>
-          </div>
+        {/* SECTION 4: HOW IT WORKS (3 Steps + Architecture Diagram Together) */}
+        <section className="bg-white dark:bg-slate-900/20 border border-slate-200 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 mb-12 shadow-sm dark:shadow-xl transition-colors">
+          {/* Hidden file input for uploading workflow screenshots */}
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            onChange={handleImageUpload} 
+            accept="image/*" 
+            multiple 
+            className="hidden" 
+          />
 
-          {editMode ? (
-            <div className="space-y-4">
-              <div className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider font-sans mb-2">
-                ✍️ Customize Comparison Rows
-              </div>
-              <div className="grid grid-cols-1 gap-4">
-                {(details.comparisons || getCaseStudyDefaults(project).comparisons || []).map((item, idx) => (
-                  <div key={idx} className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-900 rounded-2xl p-5 space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-[8px] text-slate-500 uppercase font-bold tracking-wider mb-1">What Improved (e.g., Speed, Time Saved, Cost)</label>
-                        <input 
-                          type="text"
-                          value={item.metric}
-                          onChange={(e) => {
-                            const newComps = [...(details.comparisons || getCaseStudyDefaults(project).comparisons || [])];
-                            newComps[idx] = { ...newComps[idx], metric: e.target.value };
-                            saveField('comparisons', newComps);
-                          }}
-                          className="w-full text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-2.5 focus:outline-none focus:border-indigo-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[8px] text-slate-500 uppercase font-bold tracking-wider mb-1">What We Saved or Achieved</label>
-                        <input 
-                          type="text"
-                          value={item.impact}
-                          onChange={(e) => {
-                            const newComps = [...(details.comparisons || getCaseStudyDefaults(project).comparisons || [])];
-                            newComps[idx] = { ...newComps[idx], impact: e.target.value };
-                            saveField('comparisons', newComps);
-                          }}
-                          className="w-full text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-2.5 focus:outline-none focus:border-emerald-500"
-                        />
-                      </div>
-                    </div>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-[8px] text-slate-500 uppercase font-bold tracking-wider mb-1">The Old Way (Manual steps or limits)</label>
-                        <textarea 
-                          value={item.before}
-                          onChange={(e) => {
-                            const newComps = [...(details.comparisons || getCaseStudyDefaults(project).comparisons || [])];
-                            newComps[idx] = { ...newComps[idx], before: e.target.value };
-                            saveField('comparisons', newComps);
-                          }}
-                          className="w-full text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-2.5 focus:outline-none focus:border-indigo-500"
-                          rows={2}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[8px] text-slate-500 uppercase font-bold tracking-wider mb-1">The New Way (Automated with AI)</label>
-                        <textarea 
-                          value={item.after}
-                          onChange={(e) => {
-                            const newComps = [...(details.comparisons || getCaseStudyDefaults(project).comparisons || [])];
-                            newComps[idx] = { ...newComps[idx], after: e.target.value };
-                            saveField('comparisons', newComps);
-                          }}
-                          className="w-full text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-2.5 focus:outline-none focus:border-indigo-500"
-                          rows={2}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {/* Desktop Table Header */}
-              <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-900 rounded-xl text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest font-mono">
-                <div className="col-span-3">Area of Improvement</div>
-                <div className="col-span-4 flex items-center gap-1.5 text-red-600 dark:text-red-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                  The Old Way (Manual)
+          <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-6 font-sans">
+            How It Works
+          </h2>
+
+          {/* 3 Numbered Step Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 relative">
+            {details.howItWorksSteps.map((step, idx) => (
+              <div
+                key={idx}
+                className="bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800/80 hover:border-indigo-300 dark:hover:border-slate-700 rounded-2xl p-6 transition-all duration-300 flex flex-col"
+              >
+                <div className={`w-10 h-10 rounded-xl ${themeColors.bg} ${themeColors.primary} border ${themeColors.border} font-bold flex items-center justify-center font-mono text-sm mb-4`}>
+                  {step.step}
                 </div>
-                <div className="col-span-3 flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                  The New Way (Automated)
-                </div>
-                <div className="col-span-2 text-right">What Improved</div>
-              </div>
-
-              {/* Comparison Rows */}
-              <div className="space-y-3 sm:space-y-4">
-                {(details.comparisons || getCaseStudyDefaults(project).comparisons || []).map((item, idx) => (
-                  <div 
-                    key={idx} 
-                    className="group border border-slate-200 dark:border-slate-900 bg-slate-50/50 dark:bg-slate-950/20 hover:border-slate-300 dark:hover:border-slate-800/80 rounded-2xl p-5 md:p-6 transition-all duration-300 relative overflow-hidden"
-                  >
-                    {/* Glowing highlight row overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-slate-100/60 dark:via-slate-900/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
-
-                    {/* Desktop Responsive Row */}
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center relative z-10">
-                      {/* Metric Title Column */}
-                      <div className="md:col-span-3 flex items-center gap-2.5">
-                        <div className={`w-1.5 h-8 rounded-full ${themeColors.bg} shrink-0`} />
-                        <div>
-                          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block font-sans">Improvement {idx + 1}</span>
-                          <span className="text-sm font-bold text-slate-900 dark:text-white tracking-tight leading-snug block font-sans">
-                            {item.metric}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Before Column */}
-                      <div className="md:col-span-4 bg-red-50/70 dark:bg-red-950/5 border border-red-200/70 dark:border-red-950/20 rounded-xl p-3 flex gap-2.5 items-start">
-                        <div className="w-4 h-4 rounded-full bg-red-100 dark:bg-red-500/10 border border-red-300 dark:border-red-500/20 flex items-center justify-center shrink-0 mt-0.5 text-red-600 dark:text-red-400 text-[10px] font-bold font-mono">
-                          ×
-                        </div>
-                        <div>
-                          <span className="text-[9px] font-extrabold text-red-600 dark:text-red-400/80 uppercase tracking-widest block font-sans">Old Way (Manual)</span>
-                          <p className="text-slate-700 dark:text-slate-300 text-xs leading-relaxed font-sans mt-1">
-                            {item.before}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* After Column */}
-                      <div className="md:col-span-3 bg-emerald-50/70 dark:bg-emerald-950/5 border border-emerald-200/70 dark:border-emerald-950/20 rounded-xl p-3 flex gap-2.5 items-start">
-                        <div className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/20 flex items-center justify-center shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400 text-[10px]">
-                          ✓
-                        </div>
-                        <div>
-                          <span className="text-[9px] font-extrabold text-emerald-700 dark:text-emerald-400/80 uppercase tracking-widest block font-sans">New Way (Automated)</span>
-                          <p className="text-slate-700 dark:text-slate-300 text-xs leading-relaxed font-sans mt-1">
-                            {item.after}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Impact Highlight Column */}
-                      <div className="md:col-span-2 text-left md:text-right flex md:flex-col justify-between md:justify-center items-center md:items-end border-t border-slate-200 dark:border-slate-900 md:border-t-0 pt-3 md:pt-0 gap-2">
-                        <span className="text-[9px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest md:hidden font-sans font-bold">Result:</span>
-                        <div className="text-right">
-                          <span className={`text-sm font-extrabold tracking-tight ${themeColors.primary} block font-sans`}>
-                            {item.impact}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* 7. ENHANCED CORE PIPELINE MILESTONES SEQUENTIAL DATAFLOW */}
-        <section className="bg-white dark:bg-slate-900/10 border border-slate-200 dark:border-slate-900 rounded-3xl p-6 sm:p-8 mb-12 shadow-sm dark:shadow-xl relative overflow-hidden transition-colors">
-          <div className="absolute inset-0 bg-dot-pattern opacity-5 pointer-events-none"></div>
-          <div className="mb-8 pb-4 border-b border-slate-200 dark:border-slate-900/60 flex justify-between items-center">
-            <div>
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block font-sans">System Architecture</span>
-              <h3 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5 font-sans">
-                <Workflow size={18} className={themeColors.primary} />
-                Core Pipeline & Data Flow
-              </h3>
-            </div>
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-lg">
-              <Activity size={12} className="text-indigo-600 dark:text-indigo-400 animate-pulse" />
-              <span className="text-[9px] text-slate-600 dark:text-slate-400 font-mono font-bold tracking-wider uppercase">Sequential Flow</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
-            {details.howItWorksSteps.map((step, idx) => {
-              const icons = [Globe, Cpu, CheckCircle];
-              const StageIcon = icons[idx] || CheckCircle;
-              
-              return (
-                <div key={idx} className="relative group/step">
-                  {idx < 2 && (
-                    <div className="hidden md:block absolute top-10 left-[calc(100%-12px)] w-8 h-[2px] bg-gradient-to-r from-indigo-500/40 to-indigo-500/10 z-0"></div>
-                  )}
-                  
-                  <div className="bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-900 hover:border-indigo-300 dark:hover:border-slate-800 rounded-2xl p-6 h-full relative z-10 transition-all duration-300 hover:translate-y-[-4px] shadow-sm dark:shadow-lg flex flex-col justify-between">
+                
+                {editMode ? (
+                  <div className="space-y-3 font-sans">
                     <div>
-                      <div className="flex justify-between items-start mb-4">
-                        <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-bold flex items-center justify-center font-mono text-sm shadow-sm dark:shadow-md group-hover/step:border-indigo-500/40 transition-colors">
-                          {step.step}
-                        </div>
-                        <div className={`w-8 h-8 rounded-lg ${themeColors.bg} ${themeColors.primary} flex items-center justify-center border ${themeColors.border}`}>
-                          <StageIcon size={14} />
-                        </div>
-                      </div>
-                      
-                      {editMode ? (
-                        <div className="space-y-3 font-sans">
-                          <div>
-                            <label className="block text-[8px] text-slate-500 uppercase font-bold mb-1">Step Title</label>
-                            <input 
-                              type="text"
-                              value={step.title}
-                              onChange={(e) => {
-                                const newSteps = [...details.howItWorksSteps];
-                                newSteps[idx].title = e.target.value;
-                                saveField('howItWorksSteps', newSteps);
-                              }}
-                              className="w-full text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-2 text-slate-900 dark:text-white font-bold"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[8px] text-slate-500 uppercase font-bold mb-1">Description</label>
-                            <textarea 
-                              value={step.desc}
-                              onChange={(e) => {
-                                const newSteps = [...details.howItWorksSteps];
-                                newSteps[idx].desc = e.target.value;
-                                saveField('howItWorksSteps', newSteps);
-                              }}
-                              className="w-full text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-2 text-slate-700 dark:text-slate-300"
-                              rows={3}
-                            />
-                          </div>
-                        </div>
-                      ) : (
-                        <>
-                          <h4 className="text-base font-bold text-slate-900 dark:text-white font-sans group-hover/step:text-indigo-600 dark:group-hover/step:text-indigo-400 transition-colors mb-2">
-                            {step.title}
-                          </h4>
-                          <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-[13px] leading-relaxed font-sans">
-                            {step.desc}
-                          </p>
-                        </>
-                      )}
+                      <label className="block text-xs text-slate-500 font-medium mb-1">Step title</label>
+                      <input 
+                        type="text"
+                        value={step.title}
+                        onChange={(e) => {
+                          const newSteps = [...details.howItWorksSteps];
+                          newSteps[idx].title = e.target.value;
+                          saveField('howItWorksSteps', newSteps);
+                        }}
+                        className="w-full text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-2 text-slate-900 dark:text-white font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-slate-500 font-medium mb-1">Description</label>
+                      <textarea 
+                        value={step.desc}
+                        onChange={(e) => {
+                          const newSteps = [...details.howItWorksSteps];
+                          newSteps[idx].desc = e.target.value;
+                          saveField('howItWorksSteps', newSteps);
+                        }}
+                        className="w-full text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-2 text-slate-700 dark:text-slate-300"
+                        rows={3}
+                      />
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                ) : (
+                  <>
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white font-sans mb-2">
+                      {step.title}
+                    </h3>
+                    <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed font-sans">
+                      {step.desc}
+                    </p>
+                  </>
+                )}
+              </div>
+            ))}
           </div>
-        </section>
 
-        {/* 7.5. SYSTEM ARCHITECTURE & FULL PRODUCTION WORKFLOW CANVAS / DATABASE VIEW */}
-        {allScreenshots.length > 0 && (
-          <section className="bg-white dark:bg-slate-900/10 border border-slate-200 dark:border-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm dark:shadow-xl relative overflow-hidden mb-12 transition-colors">
-            <div className="absolute inset-0 bg-dot-pattern opacity-5 pointer-events-none"></div>
-
-            {/* Hidden file input for uploading Airtable & workflow screenshots */}
-            <input 
-              type="file" 
-              ref={fileInputRef} 
-              onChange={handleImageUpload} 
-              accept="image/*" 
-              multiple 
-              className="hidden" 
-            />
-
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6">
-              <div>
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block font-sans">
-                  Production Architecture & Database View
-                </span>
-                <h3 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5 font-sans">
-                  <Terminal size={18} className={themeColors.primary} />
+          {/* Static Architecture / Workflow Screenshot Frame */}
+          {allScreenshots.length > 0 && (
+            <div className="mt-8 pt-8 border-t border-slate-200 dark:border-slate-800/70">
+              <div className="flex items-center justify-between gap-3 mb-4">
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 font-sans">
                   {project.title === "Automated Recruitment Ad Engine" 
-                    ? "Workflow Canvas & Database Architecture" 
+                    ? "Workflow diagram and Airtable views" 
                     : project.title === "Multimodal AI WhatsApp Support Agent"
-                      ? "n8n Multimodal Workflow & Incident Alerting Architecture"
+                      ? "n8n workflow and error alerting diagram"
                       : project.title === "Inbound Dispatch Voice Agent"
-                        ? "Inbound Dispatch & Transit Routing Architecture"
+                        ? "Dispatch and drive-time routing diagram"
                         : project.title === "Keystone AI"
-                          ? "Keystone AI Brokerage Workspace & CRM Interface"
+                          ? "Workspace and CRM screens"
                           : project.title === "AI Booking Voice Receptionist for Restaurants"
-                            ? "Voice Pipeline & Reservation Workflow Gallery"
-                            : "Application Interface & Production Architecture"}
-                </h3>
+                            ? "Reservation workflow diagram"
+                            : "System diagram and screens"}
+                </p>
               </div>
 
-              <div className="flex items-center gap-3 flex-wrap">
-                <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-900 px-3.5 py-1.5 rounded-xl">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono font-bold uppercase tracking-wider">
-                    Production Live System
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              {/* Main Full-Visibility Screenshot Window with Carousel Navigation */}
               <div className="rounded-2xl border border-slate-800/80 bg-[#060913] overflow-hidden shadow-2xl relative group">
                 {/* Window Bar */}
                 <div className="bg-slate-950/90 border-b border-slate-800/80 px-4 py-2.5 flex items-center justify-between">
@@ -2669,7 +2503,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
 
                     <button
                       onClick={() => setIsLightboxOpen(true)}
-                      className="px-2 py-1 rounded bg-slate-900 text-slate-400 hover:text-white transition-colors text-[10px] font-mono flex items-center gap-1 border border-slate-800 cursor-pointer"
+                      className="px-2.5 py-1 rounded bg-slate-900 text-slate-300 hover:text-white transition-colors text-[11px] font-sans flex items-center gap-1.5 border border-slate-700 cursor-pointer"
                       title="View Fullscreen"
                     >
                       <Maximize2 size={12} />
@@ -2678,9 +2512,9 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
                   </div>
                 </div>
 
-                {/* Complete Full-Visibility Image with Left/Right Nav Arrows */}
+                {/* Full-Visibility Screenshot with Left/Right Arrows */}
                 <div 
-                  className="w-full bg-[#04060C] flex items-center justify-center p-2 sm:p-4 relative cursor-zoom-in min-h-[300px]"
+                  className="w-full bg-[#04060C] flex items-center justify-center p-2 sm:p-4 relative cursor-zoom-in min-h-[280px]"
                   onClick={() => setIsLightboxOpen(true)}
                   title="Click to view in full resolution"
                 >
@@ -2691,7 +2525,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
                         setActiveScreenshotIndex((prev) => (prev - 1 + allScreenshots.length) % allScreenshots.length);
                       }}
                       className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-slate-950/85 hover:bg-indigo-600 border border-slate-700 hover:border-indigo-400 text-white flex items-center justify-center shadow-xl transition-all duration-200 transform hover:scale-110 active:scale-95"
-                      title="Previous screenshot (←)"
+                      title="Previous screenshot"
                     >
                       <ChevronLeft size={20} />
                     </button>
@@ -2704,7 +2538,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
                         setActiveScreenshotIndex((prev) => (prev + 1) % allScreenshots.length);
                       }}
                       className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-slate-950/85 hover:bg-indigo-600 border border-slate-700 hover:border-indigo-400 text-white flex items-center justify-center shadow-xl transition-all duration-200 transform hover:scale-110 active:scale-95"
-                      title="Next screenshot (→)"
+                      title="Next screenshot"
                     >
                       <ChevronRight size={20} />
                     </button>
@@ -2713,7 +2547,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
                   <img 
                     key={safeIndex}
                     src={allScreenshots[safeIndex]} 
-                    alt={`${project.title} Screenshot ${safeIndex + 1}`} 
+                    alt={`${project.title} screenshot ${safeIndex + 1}`} 
                     className="w-full h-auto max-h-[850px] object-contain rounded-lg transition-transform duration-300 hover:scale-[1.005] animate-[fadeIn_0.3s_ease-in-out]"
                   />
                 </div>
@@ -2784,18 +2618,14 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
                 </div>
               )}
             </div>
-          </section>
-        )}
+          )}
+        </section>
 
-        {/* 6. TECHNICAL STACK ARCHITECTURE */}
-        <section className="bg-white dark:bg-slate-900/20 border border-slate-200 dark:border-slate-900 rounded-3xl p-6 sm:p-8 mb-12 shadow-sm dark:shadow-xl transition-colors">
-          <div className="mb-6">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Core Integration Layout</span>
-            <h3 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5">
-              <Cpu size={16} className={themeColors.primary} />
-              System Technology Stack Detail
-            </h3>
-          </div>
+        {/* SECTION 5: TOOLS USED, CTA & RELATED PROJECTS */}
+        <section className="bg-white dark:bg-slate-900/20 border border-slate-200 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 mb-12 shadow-sm dark:shadow-xl transition-colors">
+          <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-6 font-sans">
+            Tools Used
+          </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {details.techStackDetailed.map((tech, idx) => {
@@ -2818,7 +2648,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
                           {tech.name}
                         </span>
                       </div>
-                      <span className="text-[10px] bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-800 font-semibold uppercase tracking-wider font-sans shrink-0 whitespace-nowrap">
+                      <span className="text-xs bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-800 font-medium font-sans shrink-0 whitespace-nowrap">
                         {tech.category}
                       </span>
                     </div>
@@ -2834,7 +2664,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
                         rows={2}
                       />
                     ) : (
-                      <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-[13px] leading-relaxed font-sans">
+                      <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed font-sans">
                         {tech.description}
                       </p>
                     )}
@@ -2845,8 +2675,8 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
           </div>
         </section>
 
-        {/* 7. CONVERSION CTA & RELATED SYSTEMS */}
-        <section className="mt-16 p-6 sm:p-10 bg-white dark:bg-gradient-to-t dark:from-slate-950 dark:via-[#060A12] dark:to-slate-950 border border-slate-200 dark:border-slate-900 rounded-3xl shadow-sm dark:shadow-none transition-colors space-y-8">
+        {/* Conversion CTA & Related Projects */}
+        <section className="mt-12 p-6 sm:p-10 bg-white dark:bg-gradient-to-t dark:from-slate-950 dark:via-[#060A12] dark:to-slate-950 border border-slate-200 dark:border-slate-900 rounded-3xl shadow-sm dark:shadow-none transition-colors space-y-8">
           {/* Conversion CTA Banner */}
           <div className="rounded-2xl border border-indigo-200 dark:border-indigo-500/25 bg-indigo-50/70 dark:bg-indigo-950/25 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div>
@@ -2854,7 +2684,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
                 Want a system like this?
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-xl">
-                Let's map out an automation or AI agent tailored to your workflow, tools, and response targets.
+                Tell me what you're trying to automate and we'll map out the right workflow for your tools and team.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -2881,8 +2711,8 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({ darkMode, toggleTh
 
           {related.length > 0 && (
             <div>
-              <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-5 uppercase tracking-wider font-mono">
-                Discover other {project.category} solutions
+              <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 mb-5 font-sans">
+                More {project.category} projects
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {related.map((p, idx) => (

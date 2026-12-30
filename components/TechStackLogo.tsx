@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Cpu,
-  Heart,
   Flame,
   BarChart3,
   Globe,
@@ -68,7 +67,7 @@ function getLogoMatch(rawName: string): LogoMatch {
   }
   if (n.includes('slack')) {
     return {
-      src: 'https://cdn.simpleicons.org/slack/E01E5A',
+      src: '/assets/logos/slack.svg',
       tintBg: 'bg-pink-50 dark:bg-pink-500/10 border-pink-200/70 dark:border-pink-500/20'
     };
   }
@@ -129,37 +128,25 @@ function getLogoMatch(rawName: string): LogoMatch {
   // Voice AI & Telephony
   if (n.includes('retell')) {
     return {
-      tintBg: 'bg-cyan-50 dark:bg-cyan-500/10 border-cyan-200/70 dark:border-cyan-500/20',
+      tintBg: 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700',
       renderCustom: () => (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 text-cyan-600 dark:text-cyan-400" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-          <path d="M4 10v4" />
-          <path d="M8 7v10" />
-          <path d="M12 4v16" />
-          <path d="M16 7v10" />
-          <path d="M20 10v4" />
+        <svg viewBox="0 0 20 20" className="w-5 h-5 text-[#1A1B45] dark:text-white fill-current" aria-hidden="true">
+          <path d="M7.127 16.262C8.13 16.262 8.943 17.099 8.943 18.131C8.943 19.163 8.13 20 7.127 20C6.124 20 5.31 19.163 5.31 18.131C5.31 17.099 6.123 16.262 7.127 16.262ZM12.319 16.262C13.323 16.262 14.137 17.098 14.137 18.131C14.137 19.163 13.323 20 12.319 20C11.316 20 10.503 19.163 10.503 18.131C10.503 17.099 11.316 16.262 12.319 16.262ZM1.817 10.804C2.821 10.804 3.634 11.641 3.634 12.673C3.634 13.705 2.821 14.542 1.817 14.542C0.814 14.542 0 13.705 0 12.673C0 11.641 0.814 10.804 1.817 10.804ZM17.625 10.804C18.628 10.804 19.442 11.641 19.442 12.673C19.442 13.705 18.628 14.542 17.625 14.542C16.622 14.542 15.809 13.705 15.809 12.673C15.809 11.641 16.622 10.804 17.625 10.804ZM1.817 5.457C2.821 5.457 3.634 6.294 3.634 7.326C3.634 8.358 2.821 9.195 1.817 9.195C0.814 9.195 0 8.358 0 7.326C0 6.294 0.814 5.457 1.817 5.457ZM17.625 5.457C18.628 5.457 19.442 6.294 19.442 7.326C19.442 8.358 18.628 9.195 17.625 9.195C16.622 9.195 15.809 8.358 15.809 7.326C15.809 6.294 16.622 5.457 17.625 5.457ZM7.127 0C8.13 0 8.943 0.837 8.943 1.869C8.943 2.901 8.13 3.738 7.127 3.738C6.123 3.738 5.31 2.901 5.31 1.869C5.31 0.837 6.123 0 7.127 0ZM12.319 0C13.323 0 14.137 0.837 14.137 1.869C14.137 2.901 13.323 3.738 12.319 3.738C11.316 3.738 10.503 2.901 10.503 1.869C10.503 0.837 11.316 0 12.319 0Z" />
         </svg>
       )
     };
   }
   if (n.includes('vapi')) {
     return {
-      tintBg: 'bg-teal-50 dark:bg-teal-500/10 border-teal-200/70 dark:border-teal-500/20',
-      renderCustom: () => (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 text-teal-600 dark:text-teal-400 fill-current" aria-hidden="true">
-          <path d="M3 5h3.6l5.4 11.4L17.4 5H21l-7.4 14.5h-3.2L3 5z" />
-        </svg>
-      )
+      src: '/assets/logos/vapi.png',
+      tintBg: 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700'
     };
   }
   if (n.includes('elevenlabs')) {
     return {
-      tintBg: 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700',
-      renderCustom: () => (
-        <svg viewBox="0 0 24 24" className="w-4 h-4 text-slate-900 dark:text-white fill-current" aria-hidden="true">
-          <rect x="6" y="4" width="4" height="16" rx="1" />
-          <rect x="14" y="4" width="4" height="16" rx="1" />
-        </svg>
-      )
+      src: 'https://cdn.simpleicons.org/elevenlabs/0F172A',
+      darkSrc: 'https://cdn.simpleicons.org/elevenlabs/FFFFFF',
+      tintBg: 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700'
     };
   }
   if (n.includes('deepgram')) {
@@ -170,12 +157,8 @@ function getLogoMatch(rawName: string): LogoMatch {
   }
   if (n.includes('twilio')) {
     return {
-      tintBg: 'bg-red-50 dark:bg-red-500/10 border-red-200/70 dark:border-red-500/20',
-      renderCustom: () => (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#F22F46] fill-current" aria-hidden="true">
-          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 17.2A7.2 7.2 0 1 1 19.2 12 7.2 7.2 0 0 1 12 19.2zm2.6-9.8a1.9 1.9 0 1 1-1.9-1.9 1.9 1.9 0 0 1 1.9 1.9zm0 5.2a1.9 1.9 0 1 1-1.9-1.9 1.9 1.9 0 0 1 1.9 1.9zm-5.2 0a1.9 1.9 0 1 1-1.9-1.9 1.9 1.9 0 0 1 1.9 1.9zm0-5.2a1.9 1.9 0 1 1-1.9-1.9 1.9 1.9 0 0 1 1.9 1.9z" />
-        </svg>
-      )
+      src: '/assets/logos/twilio.svg',
+      tintBg: 'bg-red-50 dark:bg-red-500/10 border-red-200/70 dark:border-red-500/20'
     };
   }
 
@@ -202,12 +185,9 @@ function getLogoMatch(rawName: string): LogoMatch {
   // Calendars & Google Workspace
   if (n.includes('cal.com')) {
     return {
-      tintBg: 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700',
-      renderCustom: () => (
-        <span className="text-[11px] font-extrabold tracking-tight text-slate-900 dark:text-white font-sans">
-          Cal.
-        </span>
-      )
+      src: 'https://cdn.simpleicons.org/caldotcom/0F172A',
+      darkSrc: 'https://cdn.simpleicons.org/caldotcom/FFFFFF',
+      tintBg: 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700'
     };
   }
   if (n.includes('calendly')) {
@@ -376,7 +356,7 @@ function getLogoMatch(rawName: string): LogoMatch {
   }
   if (n.includes('playwright')) {
     return {
-      src: 'https://cdn.simpleicons.org/playwright/2EAD33',
+      src: '/assets/logos/playwright.svg',
       tintBg: 'bg-green-50 dark:bg-green-500/10 border-green-200/70 dark:border-green-500/20'
     };
   }
@@ -396,8 +376,8 @@ function getLogoMatch(rawName: string): LogoMatch {
   }
   if (n.includes('lovable')) {
     return {
-      tintBg: 'bg-rose-50 dark:bg-rose-500/10 border-rose-200/70 dark:border-rose-500/20',
-      renderCustom: () => <Heart size={16} className="text-rose-500 fill-rose-500" />
+      src: '/assets/logos/lovable.svg',
+      tintBg: 'bg-rose-50 dark:bg-rose-500/10 border-rose-200/70 dark:border-rose-500/20'
     };
   }
   if (n.includes('recharts') || n.includes('dashboard') || n.includes('k-means') || n.includes('data science')) {

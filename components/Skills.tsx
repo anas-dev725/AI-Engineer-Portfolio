@@ -1,11 +1,13 @@
 import React from 'react';
-import { Bot, Heart, Mic, MousePointer2, Cpu, Code2, Globe, Terminal } from 'lucide-react';
+import { Cpu } from 'lucide-react';
 
 interface Skill {
   name: string;
   category: string;
-  icon?: string; // URL for external logos
-  fallbackIcon?: React.ReactNode; // Lucide icon fallback
+  icon?: string; // URL for light mode / default logo
+  darkIcon?: string; // Optional URL for dark mode monochrome logos
+  roundedIcon?: boolean; // Optional subtle rounding for square app icon marks
+  fallbackIcon?: React.ReactNode; // Official inline SVG mark / fallback
   color: string;
 }
 
@@ -14,69 +16,45 @@ const skillsData: Skill[] = [
   { 
     name: 'n8n', 
     category: 'Automation', 
-    icon: 'https://cdn.simpleicons.org/n8n/FF6584',
+    icon: 'https://cdn.simpleicons.org/n8n/EA4B71',
     color: 'border-pink-500' 
   },
   { 
     name: 'Make.com', 
     category: 'Automation', 
     icon: 'https://cdn.simpleicons.org/make/6D00CC',
-    fallbackIcon: (
-      <svg role="img" viewBox="0 0 24 24" className="w-8 h-8 text-[#6D00CC] fill-current" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.82 15.66l-4.14-2.4V8.46l4.14 2.4v4.8zM12 7.32L7.86 9.72l4.14 2.4 4.14-2.4L12 7.32zM6.18 10.86l4.14 2.4v4.8l-4.14-2.4v-4.8z"/>
-      </svg>
-    ),
+    darkIcon: 'https://cdn.simpleicons.org/make/A855F7',
     color: 'border-purple-600' 
   },
   { 
     name: 'Zapier', 
     category: 'Automation', 
     icon: 'https://cdn.simpleicons.org/zapier/FF4A00',
-    fallbackIcon: (
-      <svg role="img" viewBox="0 0 24 24" className="w-8 h-8 text-[#FF4A00] fill-current" xmlns="http://www.w3.org/2000/svg">
-        <path d="m5.215 15.684-1.284 3.037L0 17.555l2.42-2.222zm10.742-9.458 1.488-3.036L21.411 4.5l-2.624 2.22zm2.08 7.348 3.535.539L24 17.371l-3.376-1.127zm-14.935-3.038L0 9.877l.794-3.414 3.528 1.135zM12.023 0l2.378 2.502-1.288 3.253-2.378-2.502zm-.045 18.246 2.378 2.501L13.068 24l-2.378-2.502zM7.94 8.283h8.12v7.435H7.94z"/>
-      </svg>
-    ),
     color: 'border-orange-500' 
   },
   { 
     name: 'Antigravity', 
     category: 'AI Platform', 
-    fallbackIcon: (
-      <div className="relative flex items-center justify-center w-8 h-8 md:w-10 md:h-10">
-        <svg viewBox="0 0 24 24" className="w-8 h-8 text-indigo-500 dark:text-indigo-400 fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="3" className="fill-indigo-500/30" />
-          <ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(-30 12 12)" />
-          <ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(30 12 12)" />
-        </svg>
-      </div>
-    ),
+    icon: '/assets/logos/antigravity.svg',
     color: 'border-indigo-500' 
   },
   { 
     name: 'Playwright', 
     category: 'Automation', 
-    fallbackIcon: (
-      <svg role="img" viewBox="0 0 24 24" className="w-8 h-8 text-[#2EAD33] fill-current" xmlns="http://www.w3.org/2000/svg">
-        <path d="M1.355 5.923c.256 2.408 1.488 7.822 5.158 11.772 5 5.395 13.67 6.223 17.014 6.223 3.621 0 9.791-.867 14.682-5.125 3.135-2.727 5.357-7.273 5.357-7.273s2.222 4.546 5.357 7.273c4.891 4.258 11.061 5.125 14.682 5.125 3.344 0 12.014-.828 17.014-6.223 3.67-3.95 4.902-9.364 5.158-11.772v-1.09c-4.9.29-10.316 1.657-14.583 5.808-3.57 3.471-5.823 7.863-5.823 7.863s-2.083-4.97-6.35-8.41C74.025 6.395 68.3 5.22 62.964 4.89c-5.337.33-11.062 1.505-15.454 5.202-4.267 3.44-6.35 8.41-6.35 8.41s-2.253-4.392-5.823-7.863c-4.267-4.15-9.683-5.517-14.583-5.808v1.09z" transform="scale(0.24) translate(4,4)" /> 
-        {/* Adjusted scale/translate for 24x24 viewbox or used path directly compatible with 24x24 */}
-        <path d="M20.65 11.1c-1.8 1.8-2.93 4.08-2.93 4.08s-1.05-2.58-3.2-4.36c-2.22-1.85-5.1-2.46-7.79-2.63-2.69.17-5.57.78-7.79 2.63-2.15 1.78-3.2 4.36-3.2 4.36s-1.13-2.28-2.93-4.08C-1.47 6.84-4.18 6.16-6.63 6v.55c.13 1.2.74 3.91 2.58 5.89 2.5 2.7 6.84 3.11 8.51 3.11 1.81 0 4.9-.43 7.34-2.56 1.57-1.36 2.68-3.64 2.68-3.64s1.11 2.27 2.68 3.64c2.44 2.13 5.53 2.56 7.34 2.56 1.67 0 6.01-.41 8.51-3.11 1.84-1.98 2.45-4.69 2.58-5.89V6c-2.45.16-5.16.84-7.29 2.92z" transform="translate(12, 12) scale(0.5)" style={{ display: 'none' }} />
-        {/* Using the standard Simple Icons path properly scaled for 24x24 */}
-        <path d="M1.35 6.2c.26 2.5 1.5 8.12 5.2 12.22 5.04 5.6 13.78 6.46 17.15 6.46 3.65 0 9.87-.9 14.8-5.32 3.16-2.83 5.4-7.55 5.4-7.55s2.24 4.72 5.4 7.55c4.93 4.42 11.15 5.32 14.8 5.32 3.37 0 12.1-.86 17.15-6.46 3.7-4.1 4.94-9.72 5.2-12.22V5.07c-4.94.3-10.4 1.72-14.7 6.03-3.6 3.6-5.87 8.16-5.87 8.16s-2.1-5.16-6.4-8.73c-4.43-3.7-10.2-4.92-15.58-5.26-5.38.34-11.15 1.56-15.58 5.26-4.3 3.57-6.4 8.73-6.4 8.73s-2.26-4.56-5.87-8.16C11.75 6.8 6.3 5.37 1.35 5.07V6.2z" />
-      </svg>
-    ),
+    icon: '/assets/logos/playwright.svg',
     color: 'border-green-500' 
   },
   { 
     name: 'Lovable', 
     category: 'No-Code', 
-    fallbackIcon: <Heart size={28} className="text-rose-500 fill-rose-500" />, 
+    icon: '/assets/logos/lovable.svg',
     color: 'border-rose-500' 
   },
   { 
     name: 'Bolt', 
     category: 'No-Code', 
-    fallbackIcon: <Terminal size={28} className="text-amber-400" />,
+    icon: '/assets/logos/bolt.svg',
+    roundedIcon: true,
     color: 'border-yellow-400' 
   },
   
@@ -85,7 +63,7 @@ const skillsData: Skill[] = [
     name: 'OpenAI', 
     category: 'GenAI', 
     fallbackIcon: (
-      <svg role="img" viewBox="0 0 24 24" className="w-8 h-8 text-slate-900 dark:text-white fill-current" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" viewBox="0 0 24 24" className="w-8 h-8 md:w-9 md:h-9 text-slate-900 dark:text-white fill-current" xmlns="http://www.w3.org/2000/svg">
         <path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.453l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/>
       </svg>
     ),
@@ -94,19 +72,19 @@ const skillsData: Skill[] = [
   { 
     name: 'Google AI', 
     category: 'GenAI', 
-    icon: 'https://cdn.simpleicons.org/google/4285F4',
+    icon: 'https://cdn.simpleicons.org/googlegemini/4285F4',
     color: 'border-blue-500' 
   },
   { 
     name: 'Claude', 
     category: 'GenAI', 
-    icon: 'https://cdn.simpleicons.org/anthropic/D97757',
+    icon: 'https://cdn.simpleicons.org/claude/D97757',
     color: 'border-orange-500' 
   },
   {
     name: 'Perplexity',
     category: 'GenAI',
-    icon: 'https://cdn.simpleicons.org/perplexity/222222?dark=white',
+    icon: 'https://cdn.simpleicons.org/perplexity/1FB8CD',
     color: 'border-teal-500'
   },
 
@@ -114,19 +92,25 @@ const skillsData: Skill[] = [
   { 
     name: 'Retell AI', 
     category: 'Voice AI', 
-    fallbackIcon: <Mic size={28} className="text-cyan-500" />,
+    fallbackIcon: (
+      <svg role="img" viewBox="0 0 20 20" className="w-8 h-8 md:w-9 md:h-9 text-[#1A1B45] dark:text-white fill-current" xmlns="http://www.w3.org/2000/svg" aria-label="Retell AI">
+        <path d="M7.127 16.262C8.13 16.262 8.943 17.099 8.943 18.131C8.943 19.163 8.13 20 7.127 20C6.124 20 5.31 19.163 5.31 18.131C5.31 17.099 6.123 16.262 7.127 16.262ZM12.319 16.262C13.323 16.262 14.137 17.098 14.137 18.131C14.137 19.163 13.323 20 12.319 20C11.316 20 10.503 19.163 10.503 18.131C10.503 17.099 11.316 16.262 12.319 16.262ZM1.817 10.804C2.821 10.804 3.634 11.641 3.634 12.673C3.634 13.705 2.821 14.542 1.817 14.542C0.814 14.542 0 13.705 0 12.673C0 11.641 0.814 10.804 1.817 10.804ZM17.625 10.804C18.628 10.804 19.442 11.641 19.442 12.673C19.442 13.705 18.628 14.542 17.625 14.542C16.622 14.542 15.809 13.705 15.809 12.673C15.809 11.641 16.622 10.804 17.625 10.804ZM1.817 5.457C2.821 5.457 3.634 6.294 3.634 7.326C3.634 8.358 2.821 9.195 1.817 9.195C0.814 9.195 0 8.358 0 7.326C0 6.294 0.814 5.457 1.817 5.457ZM17.625 5.457C18.628 5.457 19.442 6.294 19.442 7.326C19.442 8.358 18.628 9.195 17.625 9.195C16.622 9.195 15.809 8.358 15.809 7.326C15.809 6.294 16.622 5.457 17.625 5.457ZM7.127 0C8.13 0 8.943 0.837 8.943 1.869C8.943 2.901 8.13 3.738 7.127 3.738C6.123 3.738 5.31 2.901 5.31 1.869C5.31 0.837 6.123 0 7.127 0ZM12.319 0C13.323 0 14.137 0.837 14.137 1.869C14.137 2.901 13.323 3.738 12.319 3.738C11.316 3.738 10.503 2.901 10.503 1.869C10.503 0.837 11.316 0 12.319 0Z" />
+      </svg>
+    ),
     color: 'border-cyan-500' 
   },
   { 
     name: 'Vapi', 
     category: 'Voice AI', 
-    fallbackIcon: <Mic size={28} className="text-purple-500" />,
+    icon: '/assets/logos/vapi.png',
+    roundedIcon: true,
     color: 'border-purple-500' 
   },
   { 
     name: 'ElevenLabs', 
     category: 'Voice AI', 
-    fallbackIcon: <Bot size={28} className="text-slate-500" />,
+    icon: 'https://cdn.simpleicons.org/elevenlabs/0F172A',
+    darkIcon: 'https://cdn.simpleicons.org/elevenlabs/FFFFFF',
     color: 'border-slate-500' 
   },
 
@@ -146,7 +130,7 @@ const skillsData: Skill[] = [
   { 
     name: 'Replit AI', 
     category: 'Development', 
-    icon: 'https://cdn.simpleicons.org/replit/F26207?dark=white', 
+    icon: 'https://cdn.simpleicons.org/replit/F26207', 
     color: 'border-orange-500' 
   },
   { 
@@ -158,7 +142,7 @@ const skillsData: Skill[] = [
   { 
     name: 'Twilio', 
     category: 'Development', 
-    icon: 'https://www.vectorlogo.zone/logos/twilio/twilio-icon.svg',
+    icon: '/assets/logos/twilio.svg',
     color: 'border-red-500' 
   },
   
@@ -166,7 +150,8 @@ const skillsData: Skill[] = [
   { 
     name: 'Cursor', 
     category: 'Tools', 
-    fallbackIcon: <MousePointer2 size={28} className="text-slate-900 dark:text-white" />, 
+    icon: 'https://cdn.simpleicons.org/cursor/0F172A',
+    darkIcon: 'https://cdn.simpleicons.org/cursor/FFFFFF',
     color: 'border-slate-800' 
   },
   { 
@@ -178,13 +163,14 @@ const skillsData: Skill[] = [
   { 
     name: 'Slack', 
     category: 'Tools', 
-    icon: 'https://cdn.simpleicons.org/slack/4A154B',
+    icon: '/assets/logos/slack.svg',
     color: 'border-fuchsia-800' 
   },
   { 
     name: 'Notion', 
     category: 'Tools', 
-    icon: 'https://cdn.simpleicons.org/notion/000000?dark=white',
+    icon: 'https://cdn.simpleicons.org/notion/0F172A',
+    darkIcon: 'https://cdn.simpleicons.org/notion/FFFFFF',
     color: 'border-slate-800' 
   },
   { 
@@ -199,12 +185,35 @@ const SkillIcon: React.FC<{ skill: Skill }> = ({ skill }) => {
   const [imgError, setImgError] = React.useState(false);
 
   if (skill.icon && !imgError) {
+    const imgClass = `w-8 h-8 md:w-10 md:h-10 object-contain ${skill.roundedIcon ? 'rounded-lg' : ''}`;
+
+    if (skill.darkIcon) {
+      return (
+        <>
+          <img 
+            src={skill.icon} 
+            alt={skill.name} 
+            onError={() => setImgError(true)}
+            className={`${imgClass} dark:hidden`} 
+            referrerPolicy="no-referrer"
+          />
+          <img 
+            src={skill.darkIcon} 
+            alt={skill.name} 
+            onError={() => setImgError(true)}
+            className={`${imgClass} hidden dark:block`} 
+            referrerPolicy="no-referrer"
+          />
+        </>
+      );
+    }
+
     return (
       <img 
         src={skill.icon} 
         alt={skill.name} 
         onError={() => setImgError(true)}
-        className="w-8 h-8 md:w-10 md:h-10 object-contain filter dark:brightness-100" 
+        className={imgClass} 
         referrerPolicy="no-referrer"
       />
     );

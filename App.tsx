@@ -36,7 +36,7 @@ function App() {
     } catch {
       // ignore storage errors
     }
-    return true;
+    return false;
   });
 
   useEffect(() => {
